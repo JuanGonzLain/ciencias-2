@@ -1,0 +1,24 @@
+export type HashFunctionName = 'mod' | 'truncate' | 'folding' | 'mid-square'
+export type CollisionStrategy =
+  | 'chaining'
+  | 'nested-arrays'
+  | 'linear-probing'
+  | 'quadratic-probing'
+export type HashMapStepStatus = 'ready' | 'hashing' | 'inserted' | 'full'
+
+export interface HashMapConfiguration {
+  values: number[]
+  bucketCount: number
+  hashFunction: HashFunctionName
+  collisionStrategy: CollisionStrategy
+}
+
+export interface HashMapStep {
+  buckets: number[][]
+  currentValue: number | null
+  hashIndex: number | null
+  resolvedIndex: number | null
+  probedIndices: number[]
+  status: HashMapStepStatus
+  message: string
+}

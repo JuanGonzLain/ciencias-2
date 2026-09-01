@@ -1,0 +1,28 @@
+@import './styles/components.css';
+
+:root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #17324d; background: #f5faf9; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; --color-bg: #f5faf9; --color-surface: #fff; --color-text: #17324d; --color-text-muted: #486479; --color-text-subtle: #688094; --color-border: #cfdfdf; --color-blue: #dff1ff; --color-green: #dcf5e8; --color-accent: #267a78; }
+* { box-sizing: border-box; }
+html { background: var(--color-bg); }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, a { font: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #59a7a4; outline-offset: 2px; }
+
+.number-list-builder { min-width: 0; margin: 0; padding: 0; border: 0; }
+.number-list-builder--setup { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; border: 1px dashed var(--color-border); border-radius: 8px; background: #fbfefd; }
+.number-list-builder--setup p { margin: 0; color: var(--color-text-muted); font-size: 13px; }
+.number-list-builder legend, .integer-stepper > span { margin-bottom: 7px; color: var(--color-text); font-size: 14px; font-weight: 600; }
+.number-list-builder__entry { display: flex; gap: 8px; }
+.number-list-builder__entry input { min-width: 100px; flex: 1; }
+.number-list-builder__entry button, .integer-stepper button { border: 1px solid var(--color-border); background: var(--color-blue); color: var(--color-text); }
+.number-list-builder__values { display: flex; min-height: 45px; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 9px; padding: 8px; border: 1px dashed var(--color-border); border-radius: 8px; background: #fbfefd; }
+.value-chip { padding: 5px 9px; border: 1px solid #a8d8ca; border-radius: 999px; background: var(--color-green); color: var(--color-text); cursor: pointer; }
+.empty-values { color: var(--color-text-subtle); font-size: 13px; }
+.number-list-builder__footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 5px; color: var(--color-text-subtle); }
+.text-button { padding: 0; border: 0; background: transparent; color: var(--color-accent); cursor: pointer; }
+.integer-stepper { display: flex; flex-direction: column; }
+.integer-stepper > div { display: grid; grid-template-columns: 42px 58px 42px; align-items: center; }
+.integer-stepper button { height: 42px; border-radius: 7px; font-size: 20px; cursor: pointer; }
+.integer-stepper output { text-align: center; font-weight: 700; }
+@keyframes insert-pop { from { opacity: .25; transform: scale(.82); } to { opacity: 1; transform: scale(1); } }
+.linear-cell, .binary-cell, .hash-bucket__value, .trie-node, .indexed-record, .external-binary-record, .dynamic-block__value, .data-block span { animation: insert-pop 260ms ease-out; }

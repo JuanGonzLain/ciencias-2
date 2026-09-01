@@ -1,0 +1,14 @@
+.secondary-page { display: flex; flex-direction: column; gap: 28px; padding: 40px 0 80px; }
+.secondary-intro { text-align: center; }
+.secondary-intro h1 { margin: 12px 0; font-size: clamp(36px, 6vw, 54px); }
+.secondary-intro p { color: var(--color-text-muted); }
+.secondary-form { display: grid; grid-template-columns: 150px 1fr 150px auto; align-items: end; gap: 16px; padding: 20px; border: 1px solid var(--color-border); border-radius: 12px; background: #fff; }
+.secondary-form label { display: flex; flex-direction: column; gap: 7px; font-size: 13px; font-weight: 600; }
+.secondary-form input { height: 42px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 8px; }
+.secondary-visualizer { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 22px; border: 1px solid var(--color-border); border-radius: 12px; background: #fff; }
+.secondary-visualizer h2 { margin: 0 0 12px; font-size: 17px; }
+.secondary-index-list > div, .secondary-record-list > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 7px; padding: 10px; border: 1px solid var(--color-border); border-radius: 7px; }
+.secondary-index-list .is-active, .secondary-record-list .is-found { border-color: var(--color-accent); background: var(--color-green); }
+.secondary-result { padding: 14px; border-radius: 8px; background: #fef2f2; text-align: center; }
+.secondary-result.is-found { background: var(--color-green); }
+@media (max-width: 760px) { .secondary-form, .secondary-visualizer { grid-template-columns: 1fr; } }
