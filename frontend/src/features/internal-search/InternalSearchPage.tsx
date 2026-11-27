@@ -7,7 +7,6 @@ import layersIcon from '../../assets/icons/figma-40a4de7c-49b5-47c7-8878-99a6b06
 import { AppLayout } from '../../components/layout/AppLayout'
 import { PageContainer } from '../../components/layout/PageContainer'
 import { NavigationContext } from '../../components/navigation/NavigationContext'
-import { FooterHint } from '../../components/ui/FooterHint'
 import { ListCard } from '../../components/ui/ListCard'
 import { PageHero } from '../../components/ui/PageHero'
 
@@ -26,6 +25,5 @@ export function InternalSearchPage() {
     <NavigationContext items={[{label:'Inicio',to:'/'},{label:'Búsquedas',to:'/busquedas'},{label:'Internas'}]} />
     <PageHero eyebrow="Búsquedas internas" title="Algoritmos de búsqueda" description="Seleccione una de las siguientes técnicas clásicas de búsqueda en memoria principal" />
     <section className="list-stack" aria-label="Algoritmos internos">{algorithms.map(([slug,title,subtitle,description,badge,icon]) => <ListCard key={slug} title={title} subtitle={subtitle} description={description} badge={badge} icon={<img src={icon} alt="" />} to={`/busquedas/internas/${slug}`} />)}</section>
-    <FooterHint />
   </PageContainer></AppLayout>
 }

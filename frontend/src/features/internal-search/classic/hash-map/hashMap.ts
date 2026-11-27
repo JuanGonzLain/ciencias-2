@@ -213,11 +213,129 @@ export function createHashMapSteps({
   return steps
 }
 
+export type HashMapAction = 'insert' | 'search' | 'delete'
+
+interface HashMapActionConfiguration extends HashMapConfiguration {
+  action: HashMapAction
+  target: number
+}
+
+function findValueBucket(buckets: number[][], target: number, hashIndex: number) {
+  for (let index = 0; index < buckets.length; index += 1) {
+    const bucketIndex = (hashIndex + index) % buckets.length
+
+    if (buckets[bucketIndex].includes(target)) return bucketIndex
+  }
+
+  return null
+}
+
+/** Ejecuta una acción individual sobre la tabla ya creada. */
+export function createHashMapActionSteps({
+  values,
+  bucketCount,
+  hashFunction,
+  collisionStrategy,
+  action,
+  target,
+}: HashMapActionConfiguration) {
+  const hashIndex = calculateHash(target, bucketCount, hashFunction)
+  const existingSteps = createHashMapSteps({
+    values,
+    bucketCount,
+    hashFunction,
+    collisionStrategy,
+  })
+  const currentBuckets = existingSteps.at(-1)?.buckets ?? []
+  const foundIndex = findValueBucket(currentBuckets, target, hashIndex)
+
+  if (action === 'insert') {
+    if (foundIndex !== null) {
+      return {
+        steps: [...existingSteps, {
+          buckets: currentBuckets,
+          currentValue: target,
+          hashIndex,
+          resolvedIndex: foundIndex,
+          probedIndices: [foundIndex],
+          status: 'searched' as const,
+          message: `${target} ya existe en el bucket ${foundIndex}.`,
+        }],
+        nextValues: values,
+      }
+    }
+
+    const insertionSteps = createHashMapSteps({
+      values: [...values, target],
+      bucketCount,
+      hashFunction,
+      collisionStrategy,
+    })
+
+    const insertionResult = insertionSteps.at(-1)
+    const wasInserted = insertionResult?.status === 'inserted'
+
+    return {
+      steps: insertionSteps,
+      nextValues: wasInserted ? [...values, target] : values,
+    }
+  }
+
+  const nextBuckets = currentBuckets.map((bucket) => [...bucket])
+  if (action === 'delete' && foundIndex !== null) {
+    nextBuckets[foundIndex] = nextBuckets[foundIndex].filter((value) => value !== target)
+  }
+
+  const status: HashMapStep['status'] = foundIndex === null
+    ? 'not-found'
+    : action === 'delete'
+      ? 'deleted'
+      : 'searched'
+  const message = foundIndex === null
+    ? `${target} no se encuentra en la tabla.`
+    : action === 'delete'
+      ? `${target} se eliminó del bucket ${foundIndex}.`
+      : `${target} se encuentra en el bucket ${foundIndex}.`
+
+  return {
+    steps: [...existingSteps, {
+      buckets: nextBuckets,
+      currentValue: target,
+      hashIndex,
+      resolvedIndex: foundIndex,
+      probedIndices: foundIndex === null ? [hashIndex] : [foundIndex],
+      status,
+      message,
+    }],
+    nextValues: action === 'delete' && foundIndex !== null
+      ? values.filter((value) => value !== target)
+      : values,
+  }
+}
+
 export function parseBucketCount(rawValue: string) {
   const bucketCount = Number(rawValue)
 
   if (!Number.isInteger(bucketCount) || bucketCount < 2 || bucketCount > 20) {
     throw new Error('La cantidad de buckets debe ser un entero entre 2 y 20.')
+  }
+
+  return bucketCount
+}
+
+function isPrime(value: number) {
+  if (value < 2) return false
+  for (let divisor = 2; divisor * divisor <= value; divisor += 1) {
+    if (value % divisor === 0) return false
+  }
+  return true
+}
+
+export function parsePrimeBucketCount(rawValue: string) {
+  const bucketCount = Number(rawValue)
+
+  if (!Number.isInteger(bucketCount) || bucketCount < 2 || bucketCount > 31 || !isPrime(bucketCount)) {
+    throw new Error('El tamaño M debe ser un número primo entre 2 y 31.')
   }
 
   return bucketCount

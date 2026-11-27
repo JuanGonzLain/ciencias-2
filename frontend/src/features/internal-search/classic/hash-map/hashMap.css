@@ -48,13 +48,23 @@
 .hash-controls button.primary-button { border-color: var(--color-text); background: var(--color-text); color: #fff; }
 .hash-controls button:disabled { cursor: not-allowed; opacity: .42; }
 .hash-controls > span { padding-bottom: 10px; color: var(--color-text-subtle); font-size: 13px; white-space: nowrap; }
+.hash-key-actions { display: flex; align-items: end; justify-content: space-between; gap: 20px; padding: 20px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }
+.hash-key-actions label { display: flex; min-width: 180px; flex-direction: column; gap: 7px; color: var(--color-text-muted); font-size: 13px; font-weight: 600; }
+.hash-key-actions input { height: 42px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; color: var(--color-text); font: inherit; }
+.hash-key-actions__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.hash-key-actions button { min-height: 42px; padding: 0 16px; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; color: var(--color-text); cursor: pointer; font-weight: 650; }
+.hash-key-actions button:first-child { border-color: #16803c; background: #ecfdf3; }
+.hash-key-actions button:nth-child(2) { border-color: #2563eb; background: #eff6ff; }
+.hash-key-actions button:last-child { border-color: #b42318; background: #fef2f2; }
+.hash-key-actions button:disabled { cursor: not-allowed; opacity: .42; }
+.hash-key-actions p { margin: 0; color: var(--color-text-subtle); font-size: 13px; }
 
 @media (max-width: 760px) {
   .hash-page { gap: 28px; padding-top: 32px; }
   .hash-explanation, .hash-form { grid-template-columns: 1fr; }
   .hash-explanation dl { justify-content: stretch; }
   .hash-explanation dl div { flex: 1; }
-  .hash-controls { align-items: stretch; flex-direction: column; }
+  .hash-controls, .hash-key-actions { align-items: stretch; flex-direction: column; }
   .hash-controls__buttons { display: grid; grid-template-columns: repeat(2, 1fr); }
   .hash-controls > span { padding: 0; text-align: center; }
   .hash-bucket { grid-template-columns: 82px 1fr; }

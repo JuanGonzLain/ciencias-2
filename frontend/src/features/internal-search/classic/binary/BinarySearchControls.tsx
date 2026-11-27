@@ -1,11 +1,9 @@
 interface BinarySearchControlsProps {
   currentStep: number
   totalSteps: number
-  isPlaying: boolean
   speed: number
   onPrevious: () => void
   onNext: () => void
-  onTogglePlay: () => void
   onReset: () => void
   onSpeedChange: (speed: number) => void
 }
@@ -13,11 +11,9 @@ interface BinarySearchControlsProps {
 export function BinarySearchControls({
   currentStep,
   totalSteps,
-  isPlaying,
   speed,
   onPrevious,
   onNext,
-  onTogglePlay,
   onReset,
   onSpeedChange,
 }: BinarySearchControlsProps) {
@@ -29,14 +25,6 @@ export function BinarySearchControls({
       <div className="binary-controls__buttons">
         <button type="button" onClick={onPrevious} disabled={atStart}>
           Anterior
-        </button>
-        <button
-          className="primary-button"
-          type="button"
-          onClick={onTogglePlay}
-          disabled={atEnd}
-        >
-          {isPlaying ? 'Pausar' : 'Reproducir'}
         </button>
         <button type="button" onClick={onNext} disabled={atEnd}>
           Siguiente

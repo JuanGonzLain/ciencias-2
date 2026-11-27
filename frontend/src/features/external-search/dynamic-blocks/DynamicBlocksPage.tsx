@@ -64,7 +64,7 @@ export function DynamicBlocksPage() {
   return (
     <AppLayout>
       <PageContainer className="dynamic-blocks-page">
-        <NavigationContext backTo="/busquedas/externas/otras" backLabel="Volver a otras búsquedas" items={[{ label: 'Inicio', to: '/' }, { label: 'Externas', to: '/busquedas/externas' }, { label: 'Otras búsquedas', to: '/busquedas/externas/otras' }, { label: 'Bloques dinámicos' }]} />
+        <NavigationContext backTo="/busquedas/externas/bloques/dinamicos" backLabel="Volver a bloques dinámicos" items={[{ label: 'Inicio', to: '/' }, { label: 'Externas', to: '/busquedas/externas' }, { label: 'Bloques', to: '/busquedas/externas/bloques' }, { label: 'Dinámicos' }]} />
         <header className="dynamic-blocks-intro"><Badge>Hashing con overflow</Badge><h1>Bloques dinámicos</h1><p>Distribuye claves mediante hash y agrega bloques de desbordamiento cuando una cadena alcanza su capacidad.</p></header>
 
         <section className="dynamic-blocks-explanation"><div><h2>Crecimiento bajo demanda</h2><p>Cada resultado de mod identifica un bloque primario. Si todos los bloques de su cadena están llenos, se reserva uno nuevo y se enlaza.</p></div><dl><div><dt>Hash</dt><dd>k mod m</dd></div><div><dt>Promedio</dt><dd>O(1)</dd></div></dl></section>

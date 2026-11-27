@@ -1,23 +1,20 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { AppLayout } from '../../../../components/layout/AppLayout'
 import { PageContainer } from '../../../../components/layout/PageContainer'
 import { NavigationContext } from '../../../../components/navigation/NavigationContext'
 import { Badge } from '../../../../components/ui/Badge'
 import { IntegerStepper } from '../../../../components/ui/IntegerStepper'
-import { NumberListBuilder } from '../../../../components/ui/NumberListBuilder'
-import { parseNumberList } from '../shared/numberArrayInput'
-import { createHashMapSteps, parseBucketCount } from './hashMap'
-import { HashMapControls } from './HashMapControls'
+import { createHashMapActionSteps, createHashMapSteps, parseBucketCount, parsePrimeBucketCount, type HashMapAction } from './hashMap'
 import { HashMapVisualizer } from './HashMapVisualizer'
-import type { CollisionStrategy, HashFunctionName } from './hashMap.types'
+import type { CollisionStrategy, HashFunctionName, HashMapStep } from './hashMap.types'
 import './hashMap.css'
 
-const INITIAL_VALUES = ''
 const INITIAL_BUCKET_COUNT = '7'
+const PRIME_BUCKET_COUNTS = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31]
 
-export function HashMapPage() {
-  const [valuesInput, setValuesInput] = useState(INITIAL_VALUES)
+export function HashMapPage({ residueMode = false }: { residueMode?: boolean }) {
   const [bucketCountInput, setBucketCountInput] = useState(INITIAL_BUCKET_COUNT)
+  const [keyInput, setKeyInput] = useState('')
   const [hashFunctionInput, setHashFunctionInput] = useState<HashFunctionName>('mod')
   const [collisionInput, setCollisionInput] = useState<CollisionStrategy>('chaining')
 
@@ -25,48 +22,32 @@ export function HashMapPage() {
   const [bucketCount, setBucketCount] = useState(Number(INITIAL_BUCKET_COUNT))
   const [hashFunction, setHashFunction] = useState<HashFunctionName>('mod')
   const [collisionStrategy, setCollisionStrategy] = useState<CollisionStrategy>('chaining')
+  const [steps, setSteps] = useState<HashMapStep[]>(() => createHashMapSteps({
+    values: [],
+    bucketCount: Number(INITIAL_BUCKET_COUNT),
+    hashFunction: 'mod',
+    collisionStrategy: 'chaining',
+  }))
   const [currentStep, setCurrentStep] = useState(0)
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [speed, setSpeed] = useState(750)
+  const [tableCreated, setTableCreated] = useState(false)
   const [error, setError] = useState('')
 
-  const steps = useMemo(
-    () => createHashMapSteps({ values, bucketCount, hashFunction, collisionStrategy }),
-    [bucketCount, collisionStrategy, hashFunction, values],
-  )
-
-  useEffect(() => {
-    if (!isPlaying || currentStep >= steps.length - 1) return
-
-    const nextStep = currentStep + 1
-    const timer = window.setTimeout(() => {
-      setCurrentStep(nextStep)
-
-      if (nextStep >= steps.length - 1) {
-        setIsPlaying(false)
-      }
-    }, speed)
-
-    return () => window.clearTimeout(timer)
-  }, [currentStep, isPlaying, speed, steps.length])
-
-  function prepareSimulation(event: FormEvent<HTMLFormElement>) {
+  function createTable(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     try {
-      const nextValues = parseNumberList(valuesInput)
-      const nextBucketCount = parseBucketCount(bucketCountInput)
-
-      if (nextValues.some((value) => !Number.isInteger(value))) {
-        throw new Error('Las funciones hash de este simulador requieren claves enteras.')
-      }
-
-      setValues(nextValues)
+      const nextBucketCount = residueMode
+        ? parsePrimeBucketCount(bucketCountInput)
+        : parseBucketCount(bucketCountInput)
+      const nextHashFunction = residueMode ? 'mod' : hashFunctionInput
+      setValues([])
       setBucketCount(nextBucketCount)
-      setHashFunction(hashFunctionInput)
+      setHashFunction(nextHashFunction)
       setCollisionStrategy(collisionInput)
+      setSteps(createHashMapSteps({ values: [], bucketCount: nextBucketCount, hashFunction: nextHashFunction, collisionStrategy: collisionInput }))
       setCurrentStep(0)
-      setIsPlaying(false)
+      setTableCreated(true)
+      setKeyInput('')
       setError('')
     } catch (caughtError) {
       setError(
@@ -77,9 +58,29 @@ export function HashMapPage() {
     }
   }
 
-  function stopAndMove(step: number) {
-    setIsPlaying(false)
-    setCurrentStep(step)
+  function runAction(action: HashMapAction) {
+    const target = Number(keyInput)
+
+    if (!Number.isInteger(target)) {
+      setError('Escribe una clave entera antes de elegir una operación.')
+      return
+    }
+
+    setKeyInput('')
+
+    const result = createHashMapActionSteps({
+      values,
+      bucketCount,
+      hashFunction,
+      collisionStrategy,
+      action,
+      target,
+    })
+
+    setValues(result.nextValues)
+    setSteps(result.steps)
+    setCurrentStep(result.steps.length - 1)
+    setError('')
   }
 
   return (
@@ -92,26 +93,29 @@ export function HashMapPage() {
             { label: 'Inicio', to: '/' },
             { label: 'Búsquedas', to: '/busquedas' },
             { label: 'Internas', to: '/busquedas/internas' },
-            { label: 'Hash map' },
+            { label: residueMode ? 'Búsqueda por residuos' : 'Hash map' },
           ]}
         />
 
         <header className="hash-intro">
           <Badge>O(1) promedio</Badge>
-          <h1>Hash map</h1>
+          <h1>{residueMode ? 'Búsqueda por residuos' : 'Hash map'}</h1>
           <p>
-            Convierte cada clave en un índice de la tabla y resuelve las
-            colisiones según la estrategia elegida.
+            {residueMode
+              ? 'Calcula h(k) = k mod M para ubicar cada clave en una tabla de tamaño primo.'
+              : 'Convierte cada clave en un índice de la tabla y resuelve las colisiones según la estrategia elegida.'}
           </p>
         </header>
 
         <section className="hash-explanation">
           <div>
-            <h2>De una clave a un bucket</h2>
+            <h2>{residueMode ? 'Fundamento matemático' : 'De una clave a un bucket'}</h2>
             <p>
-              Una función hash calcula la posición inicial. Si ya está ocupada,
-              la estrategia de colisiones decide dónde conservar el nuevo valor.
+              {residueMode
+                ? 'La clave k se transforma mediante el residuo de dividirla entre M. Si hay una colisión, se aplica la estrategia seleccionada.'
+                : 'Una función hash calcula la posición inicial. Si ya está ocupada, la estrategia de colisiones decide dónde conservar el nuevo valor.'}
             </p>
+            {residueMode && <p className="hash-formula"><strong>h(k) = k mod M</strong> · 0 ≤ h(k) &lt; M</p>}
           </div>
           <dl>
             <div><dt>Promedio</dt><dd>O(1)</dd></div>
@@ -119,11 +123,10 @@ export function HashMapPage() {
           </dl>
         </section>
 
-        <form className="hash-form" onSubmit={prepareSimulation}>
-          <NumberListBuilder label="Datos numéricos" value={valuesInput} onChange={setValuesInput} integersOnly onCreate={() => { setValues([]); setBucketCount(Number(bucketCountInput)); setCurrentStep(0); setIsPlaying(false) }} onInsert={(_, next) => { setValues(next); setBucketCount(Number(bucketCountInput)); setHashFunction(hashFunctionInput); setCollisionStrategy(collisionInput); setCurrentStep(0); setIsPlaying(true) }} />
-          <IntegerStepper label="Número de buckets" value={bucketCountInput} onChange={setBucketCountInput} min={2} max={20} />
+        <form className="hash-form" onSubmit={createTable}>
+          <IntegerStepper label={residueMode ? 'Tamaño primo M' : 'Número de buckets'} value={bucketCountInput} onChange={setBucketCountInput} min={2} max={residueMode ? 31 : 20} allowedValues={residueMode ? PRIME_BUCKET_COUNTS : undefined} />
 
-          <label>
+          {!residueMode && <label>
             Función hash
             <select
               value={hashFunctionInput}
@@ -134,7 +137,7 @@ export function HashMapPage() {
               <option value="folding">Plegamiento</option>
               <option value="mid-square">Cuadrado medio</option>
             </select>
-          </label>
+          </label>}
 
           <label>
             Solución de colisiones
@@ -149,28 +152,27 @@ export function HashMapPage() {
             </select>
           </label>
 
-          <button className="primary-button" type="submit">
-            Construir tabla
-          </button>
+          <button className="primary-button" type="submit">Crear arreglo</button>
 
           {error && <p className="form-error" role="alert">{error}</p>}
         </form>
 
+        <section className="hash-key-actions" aria-label="Operaciones con la clave">
+          <label>
+            Clave
+            <input type="number" step="1" value={keyInput} onChange={(event) => setKeyInput(event.target.value)} placeholder="Ejemplo: 25" disabled={!tableCreated} />
+          </label>
+          <div className="hash-key-actions__buttons">
+            <button type="button" onClick={() => runAction('insert')} disabled={!tableCreated || keyInput.trim() === ''}>Insertar</button>
+            <button type="button" onClick={() => runAction('search')} disabled={!tableCreated || keyInput.trim() === ''}>Buscar</button>
+            <button type="button" onClick={() => runAction('delete')} disabled={!tableCreated || keyInput.trim() === ''}>Eliminar</button>
+          </div>
+          {!tableCreated && <p>Selecciona el tamaño y presiona “Crear arreglo”.</p>}
+        </section>
+
         <HashMapVisualizer
           step={steps[currentStep]}
           collisionStrategy={collisionStrategy}
-        />
-
-        <HashMapControls
-          currentStep={currentStep}
-          totalSteps={steps.length}
-          isPlaying={isPlaying}
-          speed={speed}
-          onPrevious={() => stopAndMove(Math.max(0, currentStep - 1))}
-          onNext={() => stopAndMove(Math.min(steps.length - 1, currentStep + 1))}
-          onTogglePlay={() => setIsPlaying((playing) => !playing)}
-          onReset={() => stopAndMove(0)}
-          onSpeedChange={setSpeed}
         />
       </PageContainer>
     </AppLayout>

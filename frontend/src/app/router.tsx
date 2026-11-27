@@ -1,6 +1,7 @@
 import { createHashRouter, Navigate } from 'react-router-dom'
 import { GraphsPlaceholder } from '../features/graphs/GraphsPlaceholder'
 import { DynamicBlocksPage } from '../features/external-search/dynamic-blocks/DynamicBlocksPage'
+import { DynamicBlocksTotalsPage } from '../features/external-search/dynamic-blocks-totals/DynamicBlocksTotalsPage'
 import { ExternalSearchPage } from '../features/external-search/ExternalSearchPage'
 import {
   BlocksCatalogPage,
@@ -17,6 +18,7 @@ import { InternalSearchPage } from '../features/internal-search/InternalSearchPa
 import { LinearSearchPage } from '../features/internal-search/classic/linear/LinearSearchPage'
 import { BinarySearchPage } from '../features/internal-search/classic/binary/BinarySearchPage'
 import { HashMapPage } from '../features/internal-search/classic/hash-map/HashMapPage'
+import { MultipleResiduePage } from '../features/internal-search/classic/multiple-residue/MultipleResiduePage'
 import { BinaryTriePage } from '../features/internal-search/trees/binary-trie/BinaryTriePage'
 import { HuffmanPage } from '../features/internal-search/trees/huffman/HuffmanPage'
 import { HomePage } from '../pages/HomePage'
@@ -33,6 +35,8 @@ export const router = createHashRouter([
   { path: '/busquedas/internas/lineal', element: <LinearSearchPage /> },
   { path: '/busquedas/internas/binaria', element: <BinarySearchPage /> },
   { path: '/busquedas/internas/hash', element: <HashMapPage /> },
+  { path: '/busquedas/internas/residuos', element: <HashMapPage residueMode /> },
+  { path: '/busquedas/internas/residuos-multiples', element: <MultipleResiduePage /> },
   { path: '/busquedas/internas/trie-binario', element: <BinaryTriePage /> },
   { path: '/busquedas/internas/huffman', element: <HuffmanPage /> },
   { path: '/busquedas/internas/:algorithm', element: <SectionPlaceholder title="Visualizador de búsqueda" /> },
@@ -46,6 +50,8 @@ export const router = createHashRouter([
   { path: '/busquedas/externas/bloques/estaticos/secuencial', element: <IndexedSequentialPage /> },
   { path: '/busquedas/externas/bloques/estaticos/binaria', element: <ExternalBinaryPage /> },
   { path: '/busquedas/externas/bloques/dinamicos', element: <DynamicBlocksCatalogPage /> },
+  { path: '/busquedas/externas/bloques/dinamicos/totales', element: <DynamicBlocksTotalsPage /> },
+  { path: '/busquedas/externas/bloques/dinamicos/parciales', element: <SectionPlaceholder title="Bloques dinámicos parciales" /> },
   { path: '/busquedas/externas/bloques/dinamicos/encadenamiento', element: <DynamicBlocksPage /> },
   { path: '/busquedas/externas/bloques/dinamicos/:strategy', element: <SectionPlaceholder title="Método de expansión dinámica" /> },
   { path: '/busquedas/externas/transformacion', element: <KeyTransformationsCatalogPage /> },

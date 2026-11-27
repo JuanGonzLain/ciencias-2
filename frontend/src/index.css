@@ -1,12 +1,12 @@
 @import './styles/components.css';
 
-:root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #17324d; background: #f5faf9; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; --color-bg: #f5faf9; --color-surface: #fff; --color-text: #17324d; --color-text-muted: #486479; --color-text-subtle: #688094; --color-border: #cfdfdf; --color-blue: #dff1ff; --color-green: #dcf5e8; --color-accent: #267a78; }
+:root { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: auto; --color-bg: #fff; --color-surface: #fff; --color-text: #000080; --color-text-muted: #333; --color-text-subtle: #555; --color-border: #000080; --color-blue: #dbeeff; --color-green: #dff5df; --color-accent: #008000; }
 * { box-sizing: border-box; }
-html { background: var(--color-bg); }
+html { background: #fff; }
 body { margin: 0; min-width: 320px; min-height: 100vh; }
 button, a { font: inherit; }
 a { color: inherit; }
-:focus-visible { outline: 3px solid #59a7a4; outline-offset: 2px; }
+:focus-visible { outline: 2px solid #f0c000; outline-offset: 2px; }
 
 .number-list-builder { min-width: 0; margin: 0; padding: 0; border: 0; }
 .number-list-builder--setup { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; border: 1px dashed var(--color-border); border-radius: 8px; background: #fbfefd; }

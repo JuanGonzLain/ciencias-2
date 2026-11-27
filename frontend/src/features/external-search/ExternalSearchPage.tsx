@@ -5,7 +5,6 @@ import { AppLayout } from '../../components/layout/AppLayout'
 import { PageContainer } from '../../components/layout/PageContainer'
 import { NavigationContext } from '../../components/navigation/NavigationContext'
 import { FeatureCard } from '../../components/ui/FeatureCard'
-import { FooterHint } from '../../components/ui/FooterHint'
 import { PageHero } from '../../components/ui/PageHero'
 
 const options = [
@@ -19,6 +18,5 @@ export function ExternalSearchPage() {
     <NavigationContext items={[{label:'Inicio',to:'/'},{label:'Búsquedas',to:'/busquedas'},{label:'Externas'}]} />
     <PageHero eyebrow="Búsquedas externas" title="Índices externos" description="Consulte recursos de almacenamiento fuera de la memoria principal" />
     <section className="feature-grid" aria-label="Búsquedas externas">{options.map(([title,description,to,icon]) => <FeatureCard key={to} title={title} description={description} to={to} iconSrc={icon} />)}</section>
-    <FooterHint />
   </PageContainer></AppLayout>
 }

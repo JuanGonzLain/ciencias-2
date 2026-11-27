@@ -1,11 +1,9 @@
 interface LinearSearchControlsProps {
   currentStep: number
   totalSteps: number
-  isPlaying: boolean
   speed: number
   onPrevious: () => void
   onNext: () => void
-  onTogglePlay: () => void
   onReset: () => void
   onSpeedChange: (speed: number) => void
 }
@@ -13,11 +11,9 @@ interface LinearSearchControlsProps {
 export function LinearSearchControls({
   currentStep,
   totalSteps,
-  isPlaying,
   speed,
   onPrevious,
   onNext,
-  onTogglePlay,
   onReset,
   onSpeedChange,
 }: LinearSearchControlsProps) {
@@ -29,15 +25,6 @@ export function LinearSearchControls({
       <div className="linear-controls__buttons">
         <button type="button" onClick={onPrevious} disabled={atStart}>
           Anterior
-        </button>
-
-        <button
-          className="primary-button"
-          type="button"
-          onClick={onTogglePlay}
-          disabled={atEnd}
-        >
-          {isPlaying ? 'Pausar' : 'Reproducir'}
         </button>
 
         <button type="button" onClick={onNext} disabled={atEnd}>

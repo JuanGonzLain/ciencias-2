@@ -4,7 +4,14 @@ export type CollisionStrategy =
   | 'nested-arrays'
   | 'linear-probing'
   | 'quadratic-probing'
-export type HashMapStepStatus = 'ready' | 'hashing' | 'inserted' | 'full'
+export type HashMapStepStatus =
+  | 'ready'
+  | 'hashing'
+  | 'inserted'
+  | 'searched'
+  | 'deleted'
+  | 'not-found'
+  | 'full'
 
 export interface HashMapConfiguration {
   values: number[]

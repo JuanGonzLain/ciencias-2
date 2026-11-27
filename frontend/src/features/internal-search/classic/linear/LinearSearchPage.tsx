@@ -1,38 +1,32 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AppLayout } from '../../../../components/layout/AppLayout'
 import { PageContainer } from '../../../../components/layout/PageContainer'
 import { NavigationContext } from '../../../../components/navigation/NavigationContext'
 import { Badge } from '../../../../components/ui/Badge'
 import { IntegerStepper } from '../../../../components/ui/IntegerStepper'
-import { NumberListBuilder } from '../../../../components/ui/NumberListBuilder'
 import { createLinearSearchSteps } from './linearSearch'
-import {
-  parseArraySize,
-  parseNumberList,
-} from '../shared/numberArrayInput'
+import { parseArraySize } from '../shared/numberArrayInput'
 import { LinearSearchControls } from './LinearSearchControls'
 import { LinearSearchVisualizer } from './LinearSearchVisualizer'
 import './linearSearch.css'
 
-const INITIAL_VALUES = ''
 const INITIAL_SIZE = '6'
-const INITIAL_TARGET = ''
 
 export function LinearSearchPage() {
   // Estos estados pertenecen al formulario y pueden cambiar sin alterar
   // la ejecución que el usuario está observando actualmente.
   const [sizeInput, setSizeInput] = useState(INITIAL_SIZE)
-  const [valuesInput, setValuesInput] = useState(INITIAL_VALUES)
-  const [targetInput, setTargetInput] = useState(INITIAL_TARGET)
+  const [keyInput, setKeyInput] = useState('')
   const [structureSize, setStructureSize] = useState(0)
 
   // La búsqueda usa una copia validada de los datos del formulario.
   const [values, setValues] = useState<number[]>([])
-  const [target, setTarget] = useState(Number(INITIAL_TARGET))
+  const [target, setTarget] = useState(0)
   const [currentStep, setCurrentStep] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [speed, setSpeed] = useState(700)
   const [error, setError] = useState('')
+  const [operationMessage, setOperationMessage] = useState('')
 
   const steps = useMemo(
     () => createLinearSearchSteps({ values, target }),
@@ -56,27 +50,59 @@ export function LinearSearchPage() {
     return () => window.clearTimeout(timer)
   }, [currentStep, isPlaying, speed, steps.length])
 
-  function prepareSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function readKey() {
+    const key = Number(keyInput)
+    if (keyInput.trim() === '' || !Number.isFinite(key)) {
+      throw new Error('Ingresa una clave numérica válida.')
+    }
+    return key
+  }
 
+  function insertKey() {
     try {
-      const expectedSize = structureSize || parseArraySize(sizeInput)
-      const nextValues = parseNumberList(valuesInput)
-
-      if (nextValues.length > expectedSize) throw new Error(`La estructura solo tiene ${expectedSize} espacios.`)
-
-      if (targetInput.trim() === '') {
-        throw new Error('Ingresa el valor que deseas buscar.')
-      }
-
-      const nextTarget = Number(targetInput)
-
-      if (!Number.isFinite(nextTarget)) {
-        throw new Error('Ingresa un objetivo numérico válido.')
-      }
-
+      const key = readKey()
+      setKeyInput('')
+      const capacity = structureSize || parseArraySize(sizeInput)
+      if (values.length >= capacity) throw new Error(`El arreglo ya tiene ${capacity} espacios ocupados.`)
+      const nextValues = [...values, key]
+      setStructureSize(capacity)
       setValues(nextValues)
-      setTarget(nextTarget)
+      setTarget(key)
+      setCurrentStep(0)
+      setIsPlaying(false)
+      setOperationMessage(`${key} se agregó al arreglo.`)
+      setError('')
+    } catch (caughtError) {
+      setError(caughtError instanceof Error ? caughtError.message : 'No fue posible insertar la clave.')
+    }
+  }
+
+  function searchKey() {
+    try {
+      const key = readKey()
+      setKeyInput('')
+      setTarget(key)
+      setCurrentStep(0)
+      setIsPlaying(true)
+      setOperationMessage(`Buscando ${key} en el arreglo.`)
+      setError('')
+    } catch (caughtError) {
+      setError(caughtError instanceof Error ? caughtError.message : 'No fue posible buscar la clave.')
+    }
+  }
+
+  function deleteKey() {
+    try {
+      const key = readKey()
+      setKeyInput('')
+      const found = values.includes(key)
+      setTarget(key)
+      if (found) {
+        setValues(values.filter((value) => value !== key))
+        setOperationMessage(`${key} fue encontrado y eliminado del arreglo.`)
+      } else {
+        setOperationMessage(`${key} no se encuentra en el arreglo.`)
+      }
       setCurrentStep(0)
       setIsPlaying(false)
       setError('')
@@ -84,7 +110,7 @@ export function LinearSearchPage() {
       const message =
         caughtError instanceof Error
           ? caughtError.message
-          : 'No fue posible preparar la búsqueda.'
+          : 'No fue posible eliminar la clave.'
 
       setError(message)
     }
@@ -150,29 +176,31 @@ export function LinearSearchPage() {
           </dl>
         </section>
 
-        <form className="linear-form" onSubmit={prepareSearch}>
+        <section className="linear-form" aria-label="Operaciones del arreglo">
           <IntegerStepper label="Tamaño del arreglo" value={sizeInput} onChange={setSizeInput} min={1} max={30} />
-          <NumberListBuilder label="Valores del arreglo" value={valuesInput} onChange={setValuesInput} maxItems={structureSize || Number(sizeInput)} help="Cada valor se inserta y se muestra inmediatamente." onCreate={() => { setStructureSize(Number(sizeInput)); setValues([]); setCurrentStep(0); setIsPlaying(false) }} onInsert={(_, next) => { setValues(next); setCurrentStep(0); setIsPlaying(false) }} />
-
           <label>
-            Valor buscado
+            Clave
             <input
               type="number"
-              value={targetInput}
-              onChange={(event) => setTargetInput(event.target.value)}
+              value={keyInput}
+              onChange={(event) => setKeyInput(event.target.value)}
+              placeholder="Ingresa una clave"
             />
           </label>
 
-          <button className="primary-button" type="submit">
-            Preparar búsqueda
-          </button>
+          <div className="linear-key-actions">
+            <button type="button" onClick={insertKey}>Insertar</button>
+            <button type="button" onClick={deleteKey} disabled={values.length === 0}>Eliminar</button>
+            <button type="button" onClick={searchKey} disabled={values.length === 0}>Buscar</button>
+          </div>
 
           {error && (
             <p className="form-error" role="alert">
               {error}
             </p>
           )}
-        </form>
+          {operationMessage && !error && <p className="linear-operation-message">{operationMessage}</p>}
+        </section>
 
         <LinearSearchVisualizer
           values={values}
@@ -183,11 +211,9 @@ export function LinearSearchPage() {
         <LinearSearchControls
           currentStep={currentStep}
           totalSteps={steps.length}
-          isPlaying={isPlaying}
           speed={speed}
           onPrevious={goToPreviousStep}
           onNext={goToNextStep}
-          onTogglePlay={() => setIsPlaying((playing) => !playing)}
           onReset={resetSearch}
           onSpeedChange={setSpeed}
         />

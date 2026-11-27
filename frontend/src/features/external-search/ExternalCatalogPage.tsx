@@ -52,10 +52,8 @@ export function StaticBlocksCatalogPage() {
 
 export function DynamicBlocksCatalogPage() {
   return <ExternalCatalog eyebrow="Crecimiento bajo demanda" title="Bloques dinámicos" description="Estrategias para ampliar la estructura cuando sus bloques se llenan." currentLabel="Dinámicos" parent={{ label: 'Bloques', to: '/busquedas/externas/bloques' }} options={[
-    { title: 'Encadenamiento y overflow', description: 'Enlaza bloques de desbordamiento al bloque primario.', to: '/busquedas/externas/bloques/dinamicos/encadenamiento', icon: folderIcon },
-    { title: 'Hashing extensible', description: 'Duplica el directorio y divide el bucket desbordado.', to: '/busquedas/externas/bloques/dinamicos/extensible', icon: arrowIcon },
-    { title: 'Hashing lineal', description: 'Divide buckets gradualmente sin duplicar el directorio.', to: '/busquedas/externas/bloques/dinamicos/lineal', icon: searchIcon },
-    { title: 'División de bloques', description: 'Redistribuye registros al alcanzar la capacidad.', to: '/busquedas/externas/bloques/dinamicos/division', icon: folderIcon },
+    { title: 'Totales', description: 'Gestiona bloques dinámicos considerando la capacidad total disponible.', to: '/busquedas/externas/bloques/dinamicos/totales', icon: folderIcon },
+    { title: 'Parciales', description: 'Distribuye registros en bloques parciales durante el crecimiento de la estructura.', to: '/busquedas/externas/bloques/dinamicos/parciales', icon: arrowIcon },
   ]} />
 }
 

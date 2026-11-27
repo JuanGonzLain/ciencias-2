@@ -1,0 +1,48 @@
+/* Simple academic web style: plain colors, square boxes and no decorative effects. */
+body { background: #fff; color: #000; }
+.app-layout { background: #fff; }
+.app-header { height: 64px; padding: 0 24px; border-bottom: 4px solid #f0c000; background: #000080; }
+.app-header__brand { color: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 15px; }
+.app-header__brand img { filter: brightness(0) invert(1); }
+.page-container { width: min(800px, calc(100% - 32px)); }
+.page-hero { align-items: flex-start; gap: 8px; text-align: left; }
+.page-hero h1, .placeholder-page > h1 { color: #000080; font-family: Georgia, 'Times New Roman', serif; font-size: 34px; line-height: 1.2; letter-spacing: 0; text-transform: none; }
+.page-hero p { color: #333; font-size: 16px; line-height: 1.4; }
+.badge { border: 1px solid #000080; border-radius: 0; background: #ffff99; color: #000080; }
+a { color: #0000ee; }
+a:hover { color: #008000; }
+.choice-grid, .feature-grid, .origin-grid { gap: 12px; }
+.choice-card, .feature-card, .list-card, .search-origin, .origin-grid > a { border: 1px solid #000080; border-radius: 0; background: #fff; box-shadow: none; transition: none; }
+.choice-card { min-height: 170px; padding: 24px; }
+.choice-card:hover, .choice-card--active, .feature-card:hover, .list-card:hover { border-color: #008000; background: #ffffe0; box-shadow: none; transform: none; }
+.choice-card__title, .feature-card h2, .list-card__title, .origin-grid strong { color: #000080; }
+.choice-card__description, .feature-card p, .list-card__subtitle, .list-card__description, .origin-grid small { color: #333; }
+.icon-box, .origin-icon { border-radius: 0; background: #dbeeff; }
+.icon-box--active { background: #000080; }
+.searches-page { min-height: calc(100vh - 64px); padding: 48px 0; }
+.search-origin { padding: 20px; }
+.search-origin > header { margin-bottom: 16px; text-align: left; }
+.search-origin > header span { color: #000080; letter-spacing: 0; }
+.search-origin > header p { color: #333; font-size: 14px; }
+.origin-grid > a { min-height: 76px; padding: 14px; }
+.origin-grid > a:hover { border-color: #008000; background: #ffffe0; }
+.origin-icon { width: 36px; height: 36px; }
+.feature-card { min-height: 270px; padding: 28px; }
+.feature-card .icon-box { border-radius: 0; }
+.feature-card__action, .primary-button, button { border: 1px solid #000080; border-radius: 0; background: #ffff99; color: #000080; }
+.feature-card__action:hover, button:hover { background: #f0c000; }
+.list-card { min-height: 82px; padding: 14px; }
+.breadcrumbs, .back-link { color: #000080; }
+.navigation-context { border-bottom: 1px solid #000080; padding-bottom: 10px; }
+.footer-hint { color: #555; }
+input, select, textarea { border: 1px solid #000080 !important; border-radius: 0 !important; background: #fff !important; color: #000 !important; }
+[class$="-form"], [class$="-visualizer"], [class$="-controls"], [class$="-explanation"], .binary-key-list, .insertion-panel, .search-panel { border: 1px solid #000080 !important; border-radius: 0 !important; box-shadow: none !important; background: #fff !important; }
+[class$="-message"], .step-message, .tree-message { border-radius: 0 !important; background: #ffffe0 !important; color: #000 !important; }
+.strategy-buttons a { border-radius: 0; border-color: #000080; }
+.strategy-buttons a.strategy-buttons__primary, .prominent-feature .feature-card__action { border-radius: 0; background: #000080; color: #fff; }
+.hash-buckets--nested-arrays .hash-bucket__values { background: #fff !important; }
+@media (max-width: 680px) {
+  .app-header { padding: 0 16px; }
+  .page-hero h1, .placeholder-page > h1 { font-size: 28px; }
+  .searches-page { padding-top: 32px; }
+}

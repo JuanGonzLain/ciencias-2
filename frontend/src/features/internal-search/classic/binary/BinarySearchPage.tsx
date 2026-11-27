@@ -1,32 +1,24 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AppLayout } from '../../../../components/layout/AppLayout'
 import { PageContainer } from '../../../../components/layout/PageContainer'
 import { NavigationContext } from '../../../../components/navigation/NavigationContext'
 import { Badge } from '../../../../components/ui/Badge'
 import { IntegerStepper } from '../../../../components/ui/IntegerStepper'
-import { NumberListBuilder } from '../../../../components/ui/NumberListBuilder'
-import {
-  parseArraySize,
-  parseNumberList,
-  sortNumbersAscending,
-} from '../shared/numberArrayInput'
+import { parseArraySize, sortNumbersAscending } from '../shared/numberArrayInput'
 import { createBinarySearchSteps } from './binarySearch'
 import { BinarySearchControls } from './BinarySearchControls'
 import { BinarySearchVisualizer } from './BinarySearchVisualizer'
 import './binarySearch.css'
 
-const INITIAL_VALUES = ''
 const INITIAL_SIZE = '7'
-const INITIAL_TARGET = ''
 
 export function BinarySearchPage() {
   const [sizeInput, setSizeInput] = useState(INITIAL_SIZE)
-  const [valuesInput, setValuesInput] = useState(INITIAL_VALUES)
-  const [targetInput, setTargetInput] = useState(INITIAL_TARGET)
+  const [keyInput, setKeyInput] = useState('')
   const [structureSize, setStructureSize] = useState(0)
 
   const [values, setValues] = useState<number[]>([])
-  const [target, setTarget] = useState(Number(INITIAL_TARGET))
+  const [target, setTarget] = useState(0)
   const [currentStep, setCurrentStep] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [speed, setSpeed] = useState(700)
@@ -52,38 +44,56 @@ export function BinarySearchPage() {
     return () => window.clearTimeout(timer)
   }, [currentStep, isPlaying, speed, steps.length])
 
-  function prepareSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function readKey() {
+    const key = Number(keyInput)
+    if (keyInput.trim() === '' || !Number.isFinite(key)) {
+      throw new Error('Ingresa una clave numérica válida.')
+    }
+    return key
+  }
 
+  function insertKey() {
     try {
-      const expectedSize = structureSize || parseArraySize(sizeInput)
-      const nextValues = parseNumberList(valuesInput)
-
-      if (nextValues.length > expectedSize) throw new Error(`La estructura solo tiene ${expectedSize} espacios.`)
-
-      if (targetInput.trim() === '') {
-        throw new Error('Ingresa el valor que deseas buscar.')
-      }
-
-      const nextTarget = Number(targetInput)
-
-      if (!Number.isFinite(nextTarget)) {
-        throw new Error('Ingresa un objetivo numérico válido.')
-      }
-
-      // La búsqueda binaria trabaja sobre una copia ordenada; el texto que
-      // escribió el usuario se conserva para no alterar silenciosamente el formulario.
-      setValues(sortNumbersAscending(nextValues))
-      setTarget(nextTarget)
+      const key = readKey()
+      const capacity = structureSize || parseArraySize(sizeInput)
+      if (values.length >= capacity) throw new Error(`El arreglo ya tiene ${capacity} espacios ocupados.`)
+      setStructureSize(capacity)
+      setValues(sortNumbersAscending([...values, key]))
+      setTarget(key)
       setCurrentStep(0)
       setIsPlaying(false)
+      setKeyInput('')
       setError('')
     } catch (caughtError) {
-      setError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : 'No fue posible preparar la búsqueda.',
-      )
+      setError(caughtError instanceof Error ? caughtError.message : 'No fue posible insertar la clave.')
+    }
+  }
+
+  function searchKey() {
+    try {
+      const key = readKey()
+      setTarget(key)
+      setCurrentStep(0)
+      setIsPlaying(true)
+      setKeyInput('')
+      setError('')
+    } catch (caughtError) {
+      setError(caughtError instanceof Error ? caughtError.message : 'No fue posible buscar la clave.')
+    }
+  }
+
+  function deleteKey() {
+    try {
+      const key = readKey()
+      if (!values.includes(key)) throw new Error(`${key} no se encuentra en el arreglo.`)
+      setTarget(key)
+      setValues(values.filter((value) => value !== key))
+      setCurrentStep(0)
+      setIsPlaying(false)
+      setKeyInput('')
+      setError('')
+    } catch (caughtError) {
+      setError(caughtError instanceof Error ? caughtError.message : 'No fue posible eliminar la clave.')
     }
   }
 
@@ -130,27 +140,28 @@ export function BinarySearchPage() {
           </dl>
         </section>
 
-        <form className="binary-form" onSubmit={prepareSearch}>
+        <section className="binary-form" aria-label="Operaciones del arreglo">
           <IntegerStepper label="Tamaño del arreglo" value={sizeInput} onChange={setSizeInput} min={1} max={30} />
-          <NumberListBuilder label="Valores del arreglo" value={valuesInput} onChange={setValuesInput} maxItems={structureSize || Number(sizeInput)} help="Cada valor se inserta en su posición ordenada." onCreate={() => { setStructureSize(Number(sizeInput)); setValues([]); setCurrentStep(0); setIsPlaying(false) }} onInsert={(_, next) => { setValues(sortNumbersAscending(next)); setCurrentStep(0); setIsPlaying(false) }} />
           <label>
-            Valor buscado
-            <input type="number" value={targetInput} onChange={(event) => setTargetInput(event.target.value)} />
+            Clave
+            <input type="number" value={keyInput} onChange={(event) => setKeyInput(event.target.value)} placeholder="Ingresa una clave" />
           </label>
-          <button className="primary-button" type="submit">Preparar búsqueda</button>
+          <div className="binary-key-actions">
+            <button type="button" onClick={insertKey}>Insertar</button>
+            <button type="button" onClick={deleteKey} disabled={values.length === 0}>Eliminar</button>
+            <button type="button" onClick={searchKey} disabled={values.length === 0}>Buscar</button>
+          </div>
           {error && <p className="form-error" role="alert">{error}</p>}
-        </form>
+        </section>
 
         <BinarySearchVisualizer values={values} step={steps[currentStep]} capacity={structureSize} />
 
         <BinarySearchControls
           currentStep={currentStep}
           totalSteps={steps.length}
-          isPlaying={isPlaying}
           speed={speed}
           onPrevious={() => stopAndMove(Math.max(0, currentStep - 1))}
           onNext={() => stopAndMove(Math.min(steps.length - 1, currentStep + 1))}
-          onTogglePlay={() => setIsPlaying((playing) => !playing)}
           onReset={() => stopAndMove(0)}
           onSpeedChange={setSpeed}
         />
