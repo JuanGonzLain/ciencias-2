@@ -1,5 +1,6 @@
+// Pruebas de los algoritmos de emparejamiento máximo.
 import { describe, expect, it } from 'vitest'
-import type { GraphInput } from '../graphTypes'
+import type { GraphInput } from '../editor/graphTypes'
 import { maximumMatching } from './matching'
 
 function graph(

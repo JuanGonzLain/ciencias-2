@@ -1,3 +1,4 @@
+// Define los bloques, el índice y los pasos de la búsqueda secuencial indexada.
 export interface IndexedBlock {
   id: number
   values: number[]

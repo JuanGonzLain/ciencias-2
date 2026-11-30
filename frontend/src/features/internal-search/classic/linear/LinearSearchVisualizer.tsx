@@ -1,3 +1,4 @@
+// HTML y vista de los elementos visitados durante la búsqueda lineal.
 import type { LinearSearchStep } from './linearSearch.types'
 
 interface LinearSearchVisualizerProps {
@@ -12,6 +13,7 @@ export function LinearSearchVisualizer({
   capacity = values.length,
 }: LinearSearchVisualizerProps) {
   const slots = Array.from({ length: capacity }, (_, index) => values[index])
+  // HTML y vista de los valores visitados por la búsqueda lineal.
   return (
     <section
       className="linear-visualizer"

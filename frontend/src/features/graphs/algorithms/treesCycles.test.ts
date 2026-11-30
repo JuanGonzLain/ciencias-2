@@ -1,5 +1,6 @@
+// Pruebas de árboles de expansión, ciclos y cortes fundamentales.
 import { describe, expect, it } from 'vitest'
-import type { GraphInput } from '../graphTypes'
+import type { GraphInput } from '../editor/graphTypes'
 import {
   createSpanningForest,
   fundamentalCircuit,

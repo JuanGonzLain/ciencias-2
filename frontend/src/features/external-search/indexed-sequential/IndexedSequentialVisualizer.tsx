@@ -1,3 +1,4 @@
+// HTML y vista del índice y los bloques de una búsqueda secuencial indexada.
 import type {
   IndexedSequentialStep,
   IndexedSequentialStructure,
@@ -10,6 +11,7 @@ export function IndexedSequentialVisualizer({
   structure: IndexedSequentialStructure
   step: IndexedSequentialStep
 }) {
+  // HTML y vista del índice disperso y los bloques ordenados.
   return (
     <section className="indexed-visualizer" aria-live="polite">
       <div className="sparse-index-panel">

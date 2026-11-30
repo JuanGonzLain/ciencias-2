@@ -1,4 +1,4 @@
-//archivo editor de grafos, contiene la logica de la interfaz de usuario para crear, editar y manipular grafos, incluyendo la creacion de vertices, aristas, herramientas de analisis y exportacion/importacion de grafos en formato JSON.
+// Editor visual para crear, modificar, analizar e importar o exportar grafos.
 
 import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from 'react'
 import { AppLayout } from '../../components/layout/AppLayout'
@@ -14,7 +14,7 @@ import {
   floydWarshall,
   minimumSpanningForest,
   minimumSpanningForestSteps,
-} from './algorithms/weightsDistances'
+} from '../algorithms/weightsDistances'
 import {
   createSpanningForest,
   fundamentalCircuit,
@@ -24,7 +24,7 @@ import {
   generateRandomSpanningForest,
   spanningForestResult,
   spanningTreeDistance,
-} from './algorithms/treesCycles'
+} from '../algorithms/treesCycles'
 import {
   chromaticPolynomial,
   exactColoring,
@@ -32,8 +32,8 @@ import {
   maximalIndependentSet,
   maximumIndependentSet,
   minimumDominatingSet,
-} from './algorithms/setsColoring'
-import { maximumMatching } from './algorithms/matching'
+} from '../algorithms/setsColoring'
+import { maximumMatching } from '../algorithms/matching'
 import {
   adjacencyMatrix,
   binaryGraphOperation,
@@ -44,7 +44,7 @@ import {
   removeEdge,
   removeVertex,
   type BinaryGraphOperation,
-} from './algorithms/operationsMatrices'
+} from '../algorithms/operationsMatrices'
 import { GraphToolsPanel } from './GraphToolsPanel'
 import type {
   ActiveTool,
@@ -68,7 +68,7 @@ import {
   hasParallelEdges,
   validateGraphData,
 } from './graphUtils'
-import './graphs.css'
+import '../graphs.css'
 
 interface EdgeGeometry {
   path: string
@@ -849,6 +849,7 @@ export function GraphEditor() {
     })
   }
 
+  // HTML y vista del lienzo, controles, herramientas y resultados del editor.
   return (
     <AppLayout>
       <PageContainer className="graphs-page">

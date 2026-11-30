@@ -1,3 +1,4 @@
+// Define la configuración, los estados y las estructuras del índice de totales.
 export type TotalsStatus = 'ready' | 'hashing' | 'index-loaded' | 'leaf-loaded' | 'scanning' | 'inserted' | 'found' | 'not-found' | 'expanded'
 
 export interface TotalsLeaf { id: string; bucket: number; values: number[] }

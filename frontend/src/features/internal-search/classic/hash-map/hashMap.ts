@@ -1,3 +1,4 @@
+// Implementa funciones hash, inserción y sondeo para resolver colisiones.
 import type {
   CollisionStrategy,
   HashFunctionName,

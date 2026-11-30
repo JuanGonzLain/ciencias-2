@@ -1,3 +1,4 @@
+// HTML y vista de la búsqueda binaria sobre un archivo externo organizado.
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { AppLayout } from '../../../components/layout/AppLayout'
 import { PageContainer } from '../../../components/layout/PageContainer'
@@ -62,6 +63,7 @@ export function ExternalBinaryPage() {
     setCurrentStep(step)
   }
 
+  // HTML y vista del formulario y la búsqueda binaria por niveles.
   return (
     <AppLayout>
       <PageContainer className="external-binary-page">

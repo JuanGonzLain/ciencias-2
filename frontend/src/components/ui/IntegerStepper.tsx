@@ -1,3 +1,4 @@
+// HTML y vista del control para seleccionar un número entero dentro de límites.
 interface IntegerStepperProps {
   label: string
   value: string
@@ -44,6 +45,7 @@ export function IntegerStepper({
   const previousValue = validValues ? validValues[currentIndex - 1] : currentValue - 1
   const nextValue = validValues ? validValues[currentIndex + 1] : currentValue + 1
 
+  // HTML y vista del selector numérico con botones de incremento y decremento.
   return (
     <div className="integer-stepper">
       <span>{label}</span>

@@ -1,3 +1,4 @@
+// Define los nodos, estados y pasos utilizados por el trie binario.
 export interface BinaryTrieNode {
   id: string
   bit: 0 | 1 | null

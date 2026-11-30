@@ -1,4 +1,5 @@
-import { createVertices, MAX_VERTEX_COUNT } from '../graphUtils'
+// Implementa operaciones entre grafos y genera matrices de adyacencia e incidencia.
+import { createVertices, MAX_VERTEX_COUNT } from '../editor/graphUtils'
 import type {
   Edge,
   GraphInput,
@@ -6,7 +7,7 @@ import type {
   GraphResult,
   ResultOverlay,
   Vertex,
-} from '../graphTypes'
+} from '../editor/graphTypes'
 
 export type BinaryGraphOperation = 'union' | 'intersection' | 'ring-sum' | 'join' | 'cartesian'
 

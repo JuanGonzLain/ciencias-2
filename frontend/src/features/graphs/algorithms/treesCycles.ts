@@ -1,4 +1,5 @@
-import type { GraphInput, ResultOverlay, SpanningForest } from '../graphTypes'
+// Construye árboles de expansión y analiza circuitos y cortes fundamentales.
+import type { GraphInput, ResultOverlay, SpanningForest } from '../editor/graphTypes'
 import { DisjointSet } from './algorithmUtils'
 
 function emptyOverlay(): ResultOverlay {

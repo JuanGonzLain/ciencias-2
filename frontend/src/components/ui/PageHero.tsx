@@ -1,3 +1,4 @@
+// HTML y vista del encabezado visual de una página.
 import { Badge } from './Badge'
 
 interface PageHeroProps { eyebrow: string; title: string; description: string }

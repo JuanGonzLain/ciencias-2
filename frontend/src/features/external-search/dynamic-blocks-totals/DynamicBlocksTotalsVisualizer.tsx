@@ -1,3 +1,4 @@
+// HTML y vista de los pasos del índice de totales y sus hojas.
 import type { TotalsStep } from './dynamicBlocksTotals.types'
 
 export function DynamicBlocksTotalsVisualizer({ step }: { step: TotalsStep }) {
@@ -8,6 +9,7 @@ export function DynamicBlocksTotalsVisualizer({ step }: { step: TotalsStep }) {
     return { column, row, leaf, value: leaf?.values[row] ?? null }
   })
 
+  // HTML y vista de los bloques dinámicos con sus totales acumulados.
   return <section className="dynamic-totals-visualizer" aria-label="Visualización de bloques dinámicos totales" aria-live="polite">
     <div className="dynamic-totals-phase"><span>Fase actual</span><strong>{step.status}</strong><span>H(k) = k mod n</span><strong>{step.hashIndex ?? '—'}</strong><span>Columnas n</span><strong>{step.columns}</strong><span>Filas r</span><strong>{step.rows}</strong><span>Expansión</span><strong>{step.expansionPercentage}%</strong></div>
     <div className="dynamic-totals-index"><header><strong>Índice raíz cargado en RAM</strong><span>Entradas: {step.indexEntries.length}</span></header><div>{step.indexEntries.map((entry) => <span className={entry.bucket === step.hashIndex ? 'is-selected' : ''} key={entry.leafId}>H={entry.bucket} → {entry.leafId}</span>)}</div></div>

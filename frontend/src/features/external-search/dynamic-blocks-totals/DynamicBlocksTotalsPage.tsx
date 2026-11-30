@@ -1,3 +1,4 @@
+// HTML y vista de la búsqueda en bloques dinámicos con índices de totales.
 import { useEffect, useState, type FormEvent } from 'react'
 import { AppLayout } from '../../../components/layout/AppLayout'
 import { PageContainer } from '../../../components/layout/PageContainer'
@@ -87,6 +88,7 @@ export function DynamicBlocksTotalsPage() {
 
   function moveTo(step: number) { setIsPlaying(false); setCurrentStep(step) }
 
+  // HTML y vista del formulario y del índice dinámico de totales.
   return <AppLayout><PageContainer className="dynamic-totals-page">
     <NavigationContext backTo="/busquedas/externas/bloques/dinamicos" backLabel="Volver a bloques dinámicos" items={[{ label: 'Inicio', to: '/' }, { label: 'Externas', to: '/busquedas/externas' }, { label: 'Bloques', to: '/busquedas/externas/bloques' }, { label: 'Dinámicos', to: '/busquedas/externas/bloques/dinamicos' }, { label: 'Totales' }]} />
     <header className="dynamic-totals-intro"><Badge>Búsqueda externa por bloques</Badge><h1>Bloques dinámicos totales</h1><p>Consulta el índice raíz, desciende al bloque hoja y busca internamente con H(k) = k mod n, sin bloques de desbordamiento.</p></header>

@@ -1,3 +1,4 @@
+// HTML y vista de los buckets y pasos de la tabla hash.
 import type { CollisionStrategy, HashMapStep } from './hashMap.types'
 
 interface HashMapVisualizerProps {
@@ -9,6 +10,7 @@ export function HashMapVisualizer({
   step,
   collisionStrategy,
 }: HashMapVisualizerProps) {
+  // HTML y vista de los buckets, claves y estados de colisión.
   return (
     <section
       className="hash-visualizer"

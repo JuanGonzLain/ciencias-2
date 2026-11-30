@@ -1,3 +1,4 @@
+// Construye bloques dinámicos y genera los pasos de inserción y búsqueda.
 import type {
   DynamicBlock,
   DynamicBlocksConfiguration,

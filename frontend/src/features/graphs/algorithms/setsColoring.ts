@@ -1,4 +1,5 @@
-import type { GraphInput, NodeResultStyle, ResultOverlay } from '../graphTypes'
+// Calcula conjuntos independientes, coloraciones y polinomios cromáticos.
+import type { GraphInput, NodeResultStyle, ResultOverlay } from '../editor/graphTypes'
 
 const MAX_EXACT_VERTEX_COUNT = 15
 const MAX_POLYNOMIAL_VERTEX_COUNT = 10

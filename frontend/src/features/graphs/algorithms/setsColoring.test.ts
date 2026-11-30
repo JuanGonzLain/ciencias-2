@@ -1,5 +1,6 @@
+// Pruebas de conjuntos independientes, dominación y coloreado de grafos.
 import { describe, expect, it } from 'vitest'
-import type { GraphInput } from '../graphTypes'
+import type { GraphInput } from '../editor/graphTypes'
 import {
   chromaticPolynomial,
   exactColoring,

@@ -1,3 +1,4 @@
+// HTML y vista de los controles de configuración de la tabla hash.
 interface HashMapControlsProps {
   currentStep: number
   totalSteps: number
@@ -24,6 +25,7 @@ export function HashMapControls({
   const atStart = currentStep === 0
   const atEnd = currentStep === totalSteps - 1
 
+  // HTML y vista de la configuración de la tabla y sus funciones hash.
   return (
     <div className="hash-controls" aria-label="Controles de ejecución">
       <div className="hash-controls__buttons">

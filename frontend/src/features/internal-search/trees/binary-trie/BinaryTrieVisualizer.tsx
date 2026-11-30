@@ -1,3 +1,4 @@
+// HTML y vista recursiva de los niveles y nodos del trie binario.
 import type {
   BinaryTrieNode,
   BinaryTrieSearchStep,

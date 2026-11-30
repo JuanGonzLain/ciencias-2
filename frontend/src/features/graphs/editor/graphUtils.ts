@@ -1,4 +1,4 @@
-//ARchivo que contiene funciones de utilidad para trabajar con grafos, como crear vértices, generar claves de aristas, verificar ciclos y validar datos de grafos importados.
+// Reúne utilidades para crear, identificar y validar los datos de un grafo.
 import type { Edge, GraphData, Vertex } from './graphTypes'
 
 export const CANVAS_SIZE = 600
@@ -7,7 +7,8 @@ export const MIN_VERTEX_COUNT = 1
 export const MAX_VERTEX_COUNT = 30
 export const MAX_EDGE_LABEL_LENGTH = 40
 
-export function createVertices(count: number): Vertex[] { //Funcion crear vertices, recibe un numero de vertices a crear y retorna un arreglo de vertices con id y coordenadas x,y calculadas en base a un radio y un angulo para distribuirlos uniformemente en un circulo
+// Distribuye los vértices uniformemente alrededor de un círculo para iniciar el lienzo.
+export function createVertices(count: number): Vertex[] {
   if (count === 1) return [{ id: 1, x: CANVAS_SIZE / 2, y: CANVAS_SIZE / 2 }]
 
   const center = CANVAS_SIZE / 2

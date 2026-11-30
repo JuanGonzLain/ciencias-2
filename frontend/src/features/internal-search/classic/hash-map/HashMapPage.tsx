@@ -1,3 +1,4 @@
+// HTML y vista de la página de funciones hash y resolución de colisiones.
 import { useState, type FormEvent } from 'react'
 import { AppLayout } from '../../../../components/layout/AppLayout'
 import { PageContainer } from '../../../../components/layout/PageContainer'
@@ -83,6 +84,7 @@ export function HashMapPage({ residueMode = false }: { residueMode?: boolean }) 
     setError('')
   }
 
+  // HTML y vista del formulario, la tabla hash y el recorrido de pasos.
   return (
     <AppLayout>
       <PageContainer className="hash-page">

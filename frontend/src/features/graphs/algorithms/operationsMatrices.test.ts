@@ -1,5 +1,6 @@
+// Pruebas de operaciones sobre grafos y construcción de matrices.
 import { describe, expect, it } from 'vitest'
-import type { GraphInput, GraphOperationResult } from '../graphTypes'
+import type { GraphInput, GraphOperationResult } from '../editor/graphTypes'
 import {
   adjacencyMatrix,
   binaryGraphOperation,

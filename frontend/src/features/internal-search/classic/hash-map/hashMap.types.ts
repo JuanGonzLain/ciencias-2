@@ -1,3 +1,4 @@
+// Define las funciones hash, estrategias de colisión y pasos de la tabla.
 export type HashFunctionName = 'mod' | 'truncate' | 'folding' | 'mid-square'
 export type CollisionStrategy =
   | 'chaining'

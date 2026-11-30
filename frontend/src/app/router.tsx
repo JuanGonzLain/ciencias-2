@@ -1,3 +1,4 @@
+// Define las rutas de la aplicación y sus páginas correspondientes.
 import { createHashRouter, Navigate } from 'react-router-dom'
 import { GraphsPlaceholder } from '../features/graphs/GraphsPlaceholder'
 import { DynamicBlocksPage } from '../features/external-search/dynamic-blocks/DynamicBlocksPage'

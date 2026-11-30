@@ -1,3 +1,4 @@
+// Define los modos, estados y pasos de la búsqueda por residuos múltiples.
 export type MultipleResidueMode = 'double-hashing' | 'partitioned'
 export type MultipleResidueAction = 'insert' | 'search' | 'delete'
 export type MultipleResidueStatus = 'ready' | 'probing' | 'inserted' | 'searched' | 'deleted' | 'not-found' | 'duplicate' | 'full'

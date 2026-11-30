@@ -1,3 +1,4 @@
+// HTML y vista del contexto de navegación con regreso y breadcrumbs.
 import { BackLink } from './BackLink'
 import { Breadcrumbs, type BreadcrumbItem } from './Breadcrumbs'
 

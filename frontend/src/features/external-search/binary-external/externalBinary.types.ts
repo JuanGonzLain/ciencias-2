@@ -1,3 +1,4 @@
+// Define las fases y los pasos de la búsqueda binaria externa.
 export type ExternalBinaryPhase = 'ready' | 'index' | 'block' | 'found' | 'not-found'
 
 export interface ExternalBinaryStep {

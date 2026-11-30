@@ -1,3 +1,4 @@
+// HTML y vista de la búsqueda por residuos múltiples.
 import { useState, type FormEvent } from 'react'
 import { AppLayout } from '../../../../components/layout/AppLayout'
 import { PageContainer } from '../../../../components/layout/PageContainer'
@@ -86,6 +87,7 @@ export function MultipleResiduePage() {
   const displayedStep = steps[currentStep]
   const isDoubleHashing = mode === 'double-hashing'
 
+  // HTML y vista del formulario y de la tabla de residuos múltiples.
   return (
     <AppLayout>
       <PageContainer className="multiple-residue-page">

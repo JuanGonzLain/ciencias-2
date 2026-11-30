@@ -1,3 +1,4 @@
+// HTML y vista de los controles de la búsqueda lineal.
 interface LinearSearchControlsProps {
   currentStep: number
   totalSteps: number
@@ -20,6 +21,7 @@ export function LinearSearchControls({
   const atStart = currentStep === 0
   const atEnd = currentStep === totalSteps - 1
 
+  // HTML y vista de los controles de datos y reproducción de pasos.
   return (
     <div className="linear-controls" aria-label="Controles de ejecución">
       <div className="linear-controls__buttons">

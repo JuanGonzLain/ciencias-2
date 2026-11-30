@@ -1,5 +1,6 @@
+// Calcula emparejamientos máximos y cubiertas asociadas en grafos.
 import { maximumIndependentSet } from './setsColoring'
-import type { GraphInput, ResultOverlay } from '../graphTypes'
+import type { GraphInput, ResultOverlay } from '../editor/graphTypes'
 
 const MAX_GENERAL_MATCHING_VERTEX_COUNT = 20
 

@@ -1,3 +1,4 @@
+// HTML y vista del panel de herramientas y operaciones sobre grafos.
 import { useRef, useState, type KeyboardEvent } from 'react'
 import type { ActiveTool } from './graphTypes'
 import type { BinaryGraphOperation } from './algorithms/operationsMatrices'
@@ -141,6 +142,7 @@ export function GraphToolsPanel({
     tabRefs.current[nextIndex]?.focus()
   }
 
+  // HTML y vista de las pestañas, controles y resultados de los algoritmos.
   return (
     <section className="graphs-tools" aria-label="Herramientas del grafo">
       <div className="graphs-tools__tabs" role="tablist" aria-label="Categorías de herramientas">

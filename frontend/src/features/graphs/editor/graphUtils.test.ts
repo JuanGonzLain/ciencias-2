@@ -1,3 +1,4 @@
+// Pruebas de creación, validación y utilidades básicas para grafos.
 import { describe, expect, it } from 'vitest'
 import { edgeKey, hasDirectedCycle, hasParallelEdges, validateGraphData } from './graphUtils'
 import type { Edge, Vertex } from './graphTypes'

@@ -1,3 +1,4 @@
+// Pruebas de rutas mínimas, distancias y árboles ponderados.
 import { describe, expect, it } from 'vitest'
 import {
   bellmanFord,

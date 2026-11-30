@@ -1,3 +1,4 @@
+// Construye un archivo ordenado con un índice disperso por bloques.
 import type {
   IndexedSequentialStep,
   IndexedSequentialStructure,

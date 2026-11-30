@@ -1,3 +1,4 @@
+// HTML y vista de una tarjeta que presenta una funcionalidad disponible.
 import { Link } from 'react-router-dom'
 import { IconBox } from './IconBox'
 

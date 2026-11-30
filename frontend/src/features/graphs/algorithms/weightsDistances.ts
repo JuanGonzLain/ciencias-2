@@ -1,4 +1,5 @@
-import type { Edge, GraphInput, ResultOverlay, Vertex } from '../graphTypes'
+// Calcula rutas, distancias, excentricidades y bosques de expansión ponderados.
+import type { Edge, GraphInput, ResultOverlay, Vertex } from '../editor/graphTypes'
 import { DisjointSet } from './algorithmUtils'
 
 export type WeightedGraphInput = GraphInput

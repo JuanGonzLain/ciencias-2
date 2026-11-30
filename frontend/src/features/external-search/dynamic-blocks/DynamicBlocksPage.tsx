@@ -1,3 +1,4 @@
+// HTML y vista de la búsqueda mediante bloques dinámicos encadenados.
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { AppLayout } from '../../../components/layout/AppLayout'
 import { PageContainer } from '../../../components/layout/PageContainer'
@@ -61,6 +62,7 @@ export function DynamicBlocksPage() {
     setCurrentStep(step)
   }
 
+  // HTML y vista del formulario y de la búsqueda en bloques dinámicos.
   return (
     <AppLayout>
       <PageContainer className="dynamic-blocks-page">

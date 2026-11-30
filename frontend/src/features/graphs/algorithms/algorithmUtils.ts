@@ -1,3 +1,4 @@
+// Utilidades compartidas para recorrer grafos y trabajar con sus componentes.
 export class DisjointSet {
   private readonly parent = new Map<number, number>()
   private readonly rank = new Map<number, number>()

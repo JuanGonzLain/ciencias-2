@@ -1,4 +1,4 @@
-//ARCHIVO PARAMETROS DE TIPOS DE GRAFOS, INTERFACES Y TIPOS DE RESULTADOS PARA LA APLICACION DE GRAFOS
+// Define los tipos de vértices, aristas, grafos y resultados usados por la aplicación.
 
 export interface Vertex {
   id: number
