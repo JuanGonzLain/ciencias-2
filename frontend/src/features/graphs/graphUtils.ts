@@ -143,14 +143,13 @@ export function validateGraphData(value: unknown): GraphData {
     throw new Error('La opción "labelsEnabled" debe ser verdadera o falsa.')
   }
 
-  const isDag = graph.isDag === true
-  const directed = isDag || (typeof graph.directed === 'boolean' ? graph.directed : isDag)
-  if (isDag && hasDirectedCycle(edges)) {
-    throw new Error('El grafo importado está marcado como DAG, pero contiene un ciclo.')
+  const directed = graph.directed === true || graph.isDag === true
+  if (directed && hasDirectedCycle(edges)) {
+    throw new Error('El grafo dirigido importado contiene un ciclo.')
   }
   const labelsEnabled = typeof graph.labelsEnabled === 'boolean'
     ? graph.labelsEnabled
     : edges.some((edge) => Boolean(edge.label?.trim()))
 
-  return { vertices, edges, isDag, directed, labelsEnabled }
+  return { vertices, edges, directed, labelsEnabled }
 }

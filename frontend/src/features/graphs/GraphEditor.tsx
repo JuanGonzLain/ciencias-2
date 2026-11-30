@@ -126,7 +126,6 @@ export function GraphEditor() {
   const [edges, setEdges] = useState<Edge[]>([])
   const [vertexCount, setVertexCount] = useState('5')
   const [allowParallelEdges, setAllowParallelEdges] = useState(false)
-  const [isDag, setIsDag] = useState(false)
   const [directedFlag, setDirectedFlag] = useState(false)
   const [labelsEnabled, setLabelsEnabled] = useState(false)
   const [selectedVertex, setSelectedVertex] = useState<number | null>(null)
@@ -147,7 +146,7 @@ export function GraphEditor() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const graphBFileInputRef = useRef<HTMLInputElement>(null)
   const treeSeedRef = useRef(0)
-  const directed = isDag || directedFlag
+  const directed = directedFlag
 
   function clearResult() {
     setResult(null)
@@ -163,7 +162,7 @@ export function GraphEditor() {
   function applyGraphOperation(
     operation: GraphOperationResult,
     successMessage: string,
-    mode: 'preserve' | 'contract' | 'simple' = 'simple',
+    mode: 'preserve' | 'simple' = 'simple',
   ) {
     if ('error' in operation) {
       setError(operation.error)
@@ -171,10 +170,16 @@ export function GraphEditor() {
       return
     }
 
+    const operationDirected = mode !== 'simple' && directed
+    if (operationDirected && hasDirectedCycle(operation.graph.edges)) {
+      setError('La operación produciría un ciclo dirigido; no se aplicaron cambios.')
+      setMessage('El grafo dirigido debe permanecer sin ciclos.')
+      return
+    }
+
     replaceGraph({
       ...operation.graph,
-      isDag: mode === 'preserve' && isDag,
-      directed: mode === 'simple' ? false : directed,
+      directed: operationDirected,
       labelsEnabled: mode === 'simple' ? false : labelsEnabled,
     })
     setVertexCount(String(operation.graph.vertices.length || MIN_VERTEX_COUNT))
@@ -186,7 +191,6 @@ export function GraphEditor() {
     return {
       vertices,
       edges,
-      isDag,
       directedFlag,
       labelsEnabled,
       allowParallelEdges,
@@ -198,7 +202,6 @@ export function GraphEditor() {
     setUndoSnapshot(snapshotGraph())
     setVertices(graph.vertices)
     setEdges(graph.edges)
-    setIsDag(graph.isDag)
     setDirectedFlag(graph.directed)
     setLabelsEnabled(graph.labelsEnabled)
     setAllowParallelEdges(hasParallelEdges(graph.edges, graph.directed))
@@ -215,7 +218,6 @@ export function GraphEditor() {
     if (!undoSnapshot) return
     setVertices(undoSnapshot.vertices)
     setEdges(undoSnapshot.edges)
-    setIsDag(undoSnapshot.isDag)
     setDirectedFlag(undoSnapshot.directedFlag)
     setLabelsEnabled(undoSnapshot.labelsEnabled)
     setAllowParallelEdges(undoSnapshot.allowParallelEdges)
@@ -242,7 +244,6 @@ export function GraphEditor() {
     replaceGraph({
       vertices: createVertices(count),
       edges: [],
-      isDag: false,
       directed: false,
       labelsEnabled: false,
     })
@@ -295,8 +296,8 @@ export function GraphEditor() {
       (edge) => edgeKey(edge.source, edge.target, directed) === edgeIdentifier,
     ).length
     const newEdge = { source: selectedVertex, target: id }
-    if (isDag && hasDirectedCycle([...edges, newEdge])) {
-      setMessage(`No se puede agregar la arista ${selectedVertex} → ${id}: crearía un ciclo.`)
+    if (directed && hasDirectedCycle([...edges, newEdge])) {
+      setMessage(`No se puede agregar la arista ${selectedVertex} → ${id}: formaría un ciclo dirigido.`)
     } else if (existingCount > 0 && !allowParallelEdges) {
       setMessage(`La arista entre ${selectedVertex} y ${id} ya existe.`)
     } else {
@@ -323,6 +324,14 @@ export function GraphEditor() {
     setSelectedEdgeIndex(null)
     setError('')
     setMessage(`Haz clic en el vértice origen para ${algorithm === 'dijkstra' ? 'Dijkstra' : 'Bellman-Ford'}. Luego puedes elegir un destino opcional.`)
+  }
+
+  function deleteEdgeAt(index: number) {
+    applyGraphOperation(
+      removeEdge({ vertices, edges, directed }, index),
+      `Arista #${index + 1} eliminada.`,
+      'preserve',
+    )
   }
 
   function handleVertexClick(id: number) {
@@ -364,18 +373,14 @@ export function GraphEditor() {
     if (!edge) return
     if (activeTool !== null) {
       if (activeTool === 'remove-edge') {
-        applyGraphOperation(
-          removeEdge({ vertices, edges, directed }, index),
-          `Arista #${index + 1} eliminada.`,
-          'preserve',
-        )
+        deleteEdgeAt(index)
         return
       }
       if (activeTool === 'contract-edge') {
         applyGraphOperation(
           contractEdge({ vertices, edges, directed }, index),
           `Arista #${index + 1} contraída: el vértice ${edge.target} se fusionó con ${edge.source}; se eliminaron los lazos resultantes.`,
-          'contract',
+          'preserve',
         )
         return
       }
@@ -707,7 +712,7 @@ export function GraphEditor() {
       setVertexCount(String(graph.vertices.length || MIN_VERTEX_COUNT))
       setError('')
       setMessage(
-        `Grafo importado con ${graph.vertices.length} ${graph.vertices.length === 1 ? 'vértice' : 'vértices'}${graph.isDag ? ' en modo DAG' : graph.directed ? ' en modo dirigido' : ''}.`,
+        `Grafo importado con ${graph.vertices.length} ${graph.vertices.length === 1 ? 'vértice' : 'vértices'}${graph.directed ? ' en modo dirigido' : ''}.`,
       )
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : 'No se pudo importar el grafo.')
@@ -733,7 +738,7 @@ export function GraphEditor() {
   }
 
   function exportGraph() {
-    const graph = JSON.stringify({ vertices, edges, isDag, directed, labelsEnabled }, null, 2)
+    const graph = JSON.stringify({ vertices, edges, directed, labelsEnabled }, null, 2)
     const url = URL.createObjectURL(new Blob([graph], { type: 'application/json' }))
     const link = document.createElement('a')
     link.href = url
@@ -747,7 +752,6 @@ export function GraphEditor() {
     replaceGraph({
       vertices: [],
       edges: [],
-      isDag: false,
       directed: false,
       labelsEnabled: false,
     })
@@ -755,28 +759,14 @@ export function GraphEditor() {
     setMessage('El área de trabajo está vacía.')
   }
 
-  function updateDagMode(enabled: boolean) {
+  function updateDirectedMode(enabled: boolean) {
     if (enabled && hasDirectedCycle(edges)) {
-      setError('No se puede activar el modo DAG: las aristas actuales forman un ciclo.')
+      setError('No se puede activar el modo dirigido: las aristas actuales forman un ciclo.')
       return
     }
 
-    setIsDag(enabled)
-    if (enabled) setDirectedFlag(true)
-    setSelectedVertex(null)
-    setError('')
-    clearResult()
-    setMessage(
-      enabled
-        ? 'Modo DAG activado: las aristas tienen dirección y no pueden formar ciclos.'
-        : 'Modo DAG desactivado.',
-    )
-  }
-
-  function updateDirectedMode(enabled: boolean) {
     setDirectedFlag(enabled)
     if (!enabled) {
-      setIsDag(false)
       if (hasParallelEdges(edges, false)) setAllowParallelEdges(true)
     }
     setSelectedVertex(null)
@@ -923,30 +913,33 @@ export function GraphEditor() {
             <label className="graphs-option-toggle">
               <input
                 type="checkbox"
-                checked={isDag}
-                onChange={(event) => updateDagMode(event.target.checked)}
-              />
-              Modo DAG
-            </label>
-            <label className="graphs-option-toggle">
-              <input
-                type="checkbox"
                 checked={labelsEnabled}
                 onChange={(event) => updateLabelMode(event.target.checked)}
               />
               Etiquetar aristas
             </label>
             {labelsEnabled && activeTool === null && selectedEdgeIndex !== null && edges[selectedEdgeIndex] && (
-              <label className="graphs-edge-label-editor">
-                Etiqueta de la arista {edges[selectedEdgeIndex].source} → {edges[selectedEdgeIndex].target}
+              <div className="graphs-edge-label-editor">
+                <label htmlFor="selected-edge-label">
+                  Etiqueta de la arista {edges[selectedEdgeIndex].source} → {edges[selectedEdgeIndex].target}
+                </label>
                 <input
+                  id="selected-edge-label"
                   type="text"
                   maxLength={MAX_EDGE_LABEL_LENGTH}
                   value={edges[selectedEdgeIndex].label ?? ''}
                   onChange={(event) => updateEdgeLabel(selectedEdgeIndex, event.target.value)}
                   aria-label={`Etiqueta de arista ${edges[selectedEdgeIndex].source} a ${edges[selectedEdgeIndex].target}`}
                 />
-              </label>
+                <button
+                  type="button"
+                  className="graphs-button graphs-button--clear"
+                  onClick={() => deleteEdgeAt(selectedEdgeIndex)}
+                  aria-label={`Eliminar arista #${selectedEdgeIndex + 1}`}
+                >
+                  Eliminar esta arista
+                </button>
+              </div>
             )}
           </div>
 
@@ -1045,7 +1038,7 @@ export function GraphEditor() {
               className="graphs-canvas"
               viewBox={`0 0 ${CANVAS_SIZE} ${CANVAS_SIZE}`}
               role="group"
-              aria-label={`Editor gráfico con ${vertices.length} vértices y ${edges.length} aristas${isDag ? ', modo DAG' : directed ? ', modo dirigido' : ''}${result ? `. ${result.summary.join('. ')}` : ''}`}
+              aria-label={`Editor gráfico con ${vertices.length} vértices y ${edges.length} aristas${directed ? ', modo dirigido' : ''}${result ? `. ${result.summary.join('. ')}` : ''}`}
               onPointerMove={moveVertex}
               onPointerUp={() => {
                 if (dragRef.current) dragRef.current = null
@@ -1179,7 +1172,7 @@ export function GraphEditor() {
             </div>
             <p className="graphs-help">
               {directed
-                ? `Arrastra los vértices para moverlos. En modo ${isDag ? 'DAG' : 'dirigido'}, el primer vértice seleccionado es el origen de la arista.`
+              ? 'Arrastra los vértices para moverlos. En modo dirigido, el primer vértice seleccionado es el origen de la arista.'
                 : 'Arrastra los vértices para moverlos. Selecciona dos vértices para crear una arista.'}
             </p>
           </aside>

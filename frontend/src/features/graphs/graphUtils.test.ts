@@ -29,8 +29,40 @@ describe('directed edge identity', () => {
   })
 })
 
-describe('directed cycle validation', () => {
-  it('detects a cycle and permits an acyclic directed graph', () => {
+describe('graph import direction', () => {
+  it('treats legacy DAG JSON as directed', () => {
+    const graph = validateGraphData({
+      vertices,
+      edges: [{ source: 1, target: 2 }],
+      isDag: true,
+    })
+
+    expect(graph.directed).toBe(true)
+    expect(graph).not.toHaveProperty('isDag')
+  })
+
+  it('rejects cyclic directed imports but permits undirected cycles', () => {
+    const cycle = [
+      { source: 1, target: 2 },
+      { source: 2, target: 3 },
+      { source: 3, target: 1 },
+    ]
+
+    expect(() => validateGraphData({ vertices, edges: cycle, directed: true }))
+      .toThrow(/ciclo/)
+    expect(validateGraphData({ vertices, edges: cycle, directed: false }).directed).toBe(false)
+  })
+
+  it('validates legacy DAG and directed flag types', () => {
+    expect(() => validateGraphData({ vertices, edges: [], directed: 'yes' }))
+      .toThrow(/directed/)
+    expect(() => validateGraphData({ vertices, edges: [], isDag: 'yes' }))
+      .toThrow(/isDag/)
+  })
+})
+
+describe('directed cycle detection', () => {
+  it('detects a cycle but permits acyclic edge sets', () => {
     expect(hasDirectedCycle([
       { source: 1, target: 2 },
       { source: 2, target: 3 },
@@ -40,30 +72,5 @@ describe('directed cycle validation', () => {
       { source: 1, target: 2 },
       { source: 2, target: 3 },
     ])).toBe(false)
-  })
-
-  it('defaults legacy DAG JSON to directed mode', () => {
-    const graph = validateGraphData({
-      vertices,
-      edges: [{ source: 1, target: 2 }],
-      isDag: true,
-    })
-
-    expect(graph.isDag).toBe(true)
-    expect(graph.directed).toBe(true)
-  })
-
-  it('rejects cyclic DAG imports and invalid directed flags', () => {
-    expect(() => validateGraphData({
-      vertices,
-      edges: [
-        { source: 1, target: 2 },
-        { source: 2, target: 1 },
-      ],
-      isDag: true,
-    })).toThrow(/contiene un ciclo/)
-
-    expect(() => validateGraphData({ vertices, edges: [], directed: 'yes' }))
-      .toThrow(/directed/)
   })
 })

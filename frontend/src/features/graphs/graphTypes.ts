@@ -15,7 +15,6 @@ export interface Edge {
 export interface GraphData {
   vertices: Vertex[]
   edges: Edge[]
-  isDag: boolean
   directed: boolean
   labelsEnabled: boolean
 }
