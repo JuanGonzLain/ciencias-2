@@ -3,6 +3,7 @@ import type { GraphInput } from '../graphTypes'
 import {
   chromaticPolynomial,
   exactColoring,
+  exactColoringSteps,
   maximalIndependentSet,
   maximumIndependentSet,
   minimumDominatingSet,
@@ -88,6 +89,19 @@ describe('coloring and chromatic polynomial', () => {
       expect(result.nodeStyles.get(edge.source)?.colorIndex)
         .not.toBe(result.nodeStyles.get(edge.target)?.colorIndex)
     }
+  })
+
+  it('reveals the exact coloring one vertex at a time', () => {
+    const triangle = graph([
+      { source: 1, target: 2 },
+      { source: 2, target: 3 },
+      { source: 1, target: 3 },
+    ], 3)
+    const steps = exactColoringSteps(triangle)
+
+    expect(steps).toHaveLength(3)
+    expect(steps.map((step) => step.nodeStyles.size)).toEqual([1, 2, 3])
+    expect(steps.at(-1)?.summary[1]).toContain('χ(G) = 3')
   })
 
   it('computes chromatic polynomials and applies the lower size cap', () => {

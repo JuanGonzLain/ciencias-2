@@ -69,6 +69,7 @@
   .graphs-tools__tab[aria-selected="true"] { border-color: var(--color-text); background: var(--color-text); color: #fff; }
   .graphs-tools__panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border: 1px solid #d5deea; border-radius: 0 10px 10px 10px; background: #fbfdff; }
   .graphs-tools__panel--distances { align-items: stretch; }
+  .graphs-tools__panel--operations { align-items: stretch; }
   .graphs-tool-group { display: flex; min-width: 220px; flex: 1 1 260px; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 9px; margin: 0; padding: 12px; border: 1px solid #d5deea; border-radius: 9px; background: #fff; }
   .graphs-tool-group legend, .graphs-tool-group h3 { margin: 0; color: #53657d; font-size: 13px; font-weight: 700; }
   .graphs-tool-group h3 { flex-basis: 100%; }
@@ -76,6 +77,7 @@
   .graphs-tool-group input[type="radio"] { accent-color: var(--color-text); }
   .graphs-tool-group p { flex-basis: 100%; margin: 0; color: #53657d; font-size: 13px; line-height: 1.45; }
   .graphs-tool-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .graphs-tools__panel--operations .graphs-tool-actions { flex-basis: 100%; }
   .graphs-route-selection { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid #e1e7ef; }
   .graphs-route-selection p { flex: 1 1 100%; }
   .graphs-active-tool { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid #b7791f; border-radius: 9px; background: #fffbeb; color: #654b14; }

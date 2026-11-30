@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   bellmanFord,
+  bellmanFordSteps,
   dijkstra,
+  dijkstraSteps,
   eccentricities,
   floydWarshall,
   minimumSpanningForest,
+  minimumSpanningForestSteps,
   type WeightedGraphInput,
 } from './weightsDistances'
 
@@ -54,6 +57,19 @@ describe('minimum spanning forests', () => {
     ]))
     expect(missingWeight.summary[0]).toContain('#1 (1–2)')
   })
+
+  it('exposes Kruskal decisions as edge deltas and a final summary', () => {
+    const steps = minimumSpanningForestSteps(graph([
+      { source: 1, target: 2, label: '1' },
+      { source: 2, target: 3, label: '2' },
+      { source: 1, target: 3, label: '4' },
+    ]))
+
+    expect(steps).toHaveLength(4)
+    expect([...steps[1].edgeStyles]).toEqual([[0, 'tree']])
+    expect([...steps[3].edgeStyles]).toEqual([[2, 'chord']])
+    expect(steps[3].summary.join(' ')).toContain('peso total: 3')
+  })
 })
 
 describe('shortest paths', () => {
@@ -91,6 +107,24 @@ describe('shortest paths', () => {
 
     expect(result.summary[0]).toContain('distancia de 1 a 3 = 2')
     expect([...result.edgeStyles]).toEqual([[0, 'highlight'], [1, 'highlight']])
+  })
+
+  it('provides Dijkstra and Bellman-Ford distance snapshots through completion', () => {
+    const input = graph([
+      { source: 1, target: 2, label: '1' },
+      { source: 2, target: 3, label: '2' },
+      { source: 1, target: 3, label: '5' },
+    ])
+    const dijkstraSequence = dijkstraSteps(input, 1, 3)
+    const bellmanFordSequence = bellmanFordSteps(input, 1, 3)
+
+    expect(dijkstraSequence.length).toBeGreaterThan(1)
+    expect(dijkstraSequence.at(-1)?.summary.join(' ')).toContain('distancia de 1 a 3 = 3')
+    expect([...dijkstraSequence.at(-1)!.edgeStyles]).toEqual([
+      [0, 'highlight'],
+      [1, 'highlight'],
+    ])
+    expect(bellmanFordSequence.at(-1)?.summary.join(' ')).toContain('distancia de 1 a 3 = 3')
   })
 })
 

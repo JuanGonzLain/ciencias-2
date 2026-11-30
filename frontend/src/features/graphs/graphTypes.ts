@@ -1,3 +1,5 @@
+//ARCHIVO PARAMETROS DE TIPOS DE GRAFOS, INTERFACES Y TIPOS DE RESULTADOS PARA LA APLICACION DE GRAFOS
+
 export interface Vertex {
   id: number
   x: number
@@ -23,6 +25,13 @@ export interface GraphInput {
   edges: Edge[]
   directed: boolean
 }
+
+export interface GraphResult {
+  vertices: Vertex[]
+  edges: Edge[]
+}
+
+export type GraphOperationResult = { graph: GraphResult } | { error: string }
 
 export interface GraphSnapshot extends Omit<GraphData, 'directed'> {
   directedFlag: boolean

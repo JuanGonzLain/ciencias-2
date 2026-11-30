@@ -1,3 +1,5 @@
+//archivo editor de grafos, contiene la logica de la interfaz de usuario para crear, editar y manipular grafos, incluyendo la creacion de vertices, aristas, herramientas de analisis y exportacion/importacion de grafos en formato JSON.
+
 import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from 'react'
 import { AppLayout } from '../../components/layout/AppLayout'
 import { PageContainer } from '../../components/layout/PageContainer'
@@ -5,10 +7,13 @@ import { BackLink } from '../../components/navigation/BackLink'
 import { PageHero } from '../../components/ui/PageHero'
 import {
   bellmanFord,
+  bellmanFordSteps,
   dijkstra,
+  dijkstraSteps,
   eccentricities,
   floydWarshall,
   minimumSpanningForest,
+  minimumSpanningForestSteps,
 } from './algorithms/weightsDistances'
 import {
   createSpanningForest,
@@ -23,16 +28,29 @@ import {
 import {
   chromaticPolynomial,
   exactColoring,
+  exactColoringSteps,
   maximalIndependentSet,
   maximumIndependentSet,
   minimumDominatingSet,
 } from './algorithms/setsColoring'
 import { maximumMatching } from './algorithms/matching'
+import {
+  adjacencyMatrix,
+  binaryGraphOperation,
+  complementGraph,
+  contractEdge,
+  incidenceMatrix,
+  lineGraph,
+  removeEdge,
+  removeVertex,
+  type BinaryGraphOperation,
+} from './algorithms/operationsMatrices'
 import { GraphToolsPanel } from './GraphToolsPanel'
 import type {
   ActiveTool,
   Edge,
   GraphData,
+  GraphOperationResult,
   GraphSnapshot,
   ResultOverlay,
   SpanningForest,
@@ -64,6 +82,13 @@ interface DragState {
   startX: number
   startY: number
   moved: boolean
+}
+
+interface StepSequence {
+  label: string
+  steps: ResultOverlay[]
+  currentIndex: number
+  accumulateEdges: boolean
 }
 
 function createEdgeGeometry(
@@ -109,26 +134,52 @@ export function GraphEditor() {
   const [activeTool, setActiveTool] = useState<ActiveTool>(null)
   const [routeSource, setRouteSource] = useState<number | null>(null)
   const [routeTarget, setRouteTarget] = useState<number | null>(null)
+  const [graphB, setGraphB] = useState<GraphData | null>(null)
   const [currentTree, setCurrentTree] = useState<SpanningForest | null>(null)
   const [treeA, setTreeA] = useState<number[] | null>(null)
   const [treeDistance, setTreeDistance] = useState<number | null>(null)
   const [result, setResult] = useState<ResultOverlay | null>(null)
+  const [stepSequence, setStepSequence] = useState<StepSequence | null>(null)
   const [undoSnapshot, setUndoSnapshot] = useState<GraphSnapshot | null>(null)
   const [message, setMessage] = useState('Elige la cantidad de vértices para comenzar.')
   const [error, setError] = useState('')
   const dragRef = useRef<DragState | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const graphBFileInputRef = useRef<HTMLInputElement>(null)
   const treeSeedRef = useRef(0)
   const directed = isDag || directedFlag
 
   function clearResult() {
     setResult(null)
+    setStepSequence(null)
   }
 
   function clearTreeState() {
     setCurrentTree(null)
     setTreeA(null)
     setTreeDistance(null)
+  }
+
+  function applyGraphOperation(
+    operation: GraphOperationResult,
+    successMessage: string,
+    mode: 'preserve' | 'contract' | 'simple' = 'simple',
+  ) {
+    if ('error' in operation) {
+      setError(operation.error)
+      setMessage('No se aplicaron cambios al grafo.')
+      return
+    }
+
+    replaceGraph({
+      ...operation.graph,
+      isDag: mode === 'preserve' && isDag,
+      directed: mode === 'simple' ? false : directed,
+      labelsEnabled: mode === 'simple' ? false : labelsEnabled,
+    })
+    setVertexCount(String(operation.graph.vertices.length || MIN_VERTEX_COUNT))
+    setError('')
+    setMessage(successMessage)
   }
 
   function snapshotGraph(): GraphSnapshot {
@@ -264,6 +315,7 @@ export function GraphEditor() {
   }
 
   function startRouteTool(algorithm: 'dijkstra' | 'bellman-ford') {
+    setStepSequence(null)
     setActiveTool(algorithm)
     setRouteSource(null)
     setRouteTarget(null)
@@ -274,6 +326,14 @@ export function GraphEditor() {
   }
 
   function handleVertexClick(id: number) {
+    if (activeTool === 'remove-vertex') {
+      applyGraphOperation(
+        removeVertex({ vertices, edges, directed }, id),
+        `Vértice ${id} y sus aristas incidentes eliminados.`,
+        'preserve',
+      )
+      return
+    }
     if (activeTool === 'dijkstra' || activeTool === 'bellman-ford') {
       setSelectedVertex(id)
       setSelectedEdgeIndex(null)
@@ -303,6 +363,22 @@ export function GraphEditor() {
     const edge = edges[index]
     if (!edge) return
     if (activeTool !== null) {
+      if (activeTool === 'remove-edge') {
+        applyGraphOperation(
+          removeEdge({ vertices, edges, directed }, index),
+          `Arista #${index + 1} eliminada.`,
+          'preserve',
+        )
+        return
+      }
+      if (activeTool === 'contract-edge') {
+        applyGraphOperation(
+          contractEdge({ vertices, edges, directed }, index),
+          `Arista #${index + 1} contraída: el vértice ${edge.target} se fusionó con ${edge.source}; se eliminaron los lazos resultantes.`,
+          'contract',
+        )
+        return
+      }
       if (activeTool === 'dijkstra' || activeTool === 'bellman-ford') {
         setMessage('Esta herramienta selecciona vértices: elige primero el origen y luego, si quieres, el destino.')
         return
@@ -340,6 +416,7 @@ export function GraphEditor() {
   }
 
   function startTreeSelection(tool: 'fundamental-circuit' | 'fundamental-cut') {
+    setStepSequence(null)
     setActiveTool(tool)
     setSelectedVertex(null)
     setSelectedEdgeIndex(null)
@@ -350,7 +427,23 @@ export function GraphEditor() {
     )
   }
 
+  function startGraphEditTool(tool: 'remove-vertex' | 'remove-edge' | 'contract-edge') {
+    setStepSequence(null)
+    setActiveTool(tool)
+    setSelectedVertex(null)
+    setSelectedEdgeIndex(null)
+    setError('')
+    setMessage(
+      tool === 'remove-vertex'
+        ? 'Haz clic en el vértice que quieres eliminar.'
+        : tool === 'remove-edge'
+          ? 'Haz clic en la arista que quieres eliminar.'
+          : 'Haz clic en la arista que quieres contraer.',
+    )
+  }
+
   function applyAlgorithmResult(nextResult: ResultOverlay) {
+    setStepSequence(null)
     setResult(nextResult)
     setActiveTool(null)
     setSelectedVertex(null)
@@ -361,8 +454,58 @@ export function GraphEditor() {
     setMessage(nextResult.summary.join(' '))
   }
 
+  function beginStepSequence(label: string, steps: ResultOverlay[], accumulateEdges = false) {
+    if (steps.length <= 1) {
+      applyAlgorithmResult(steps[0] ?? {
+        nodeStyles: new Map(),
+        edgeStyles: new Map(),
+        summary: ['No hay pasos disponibles para este grafo.'],
+      })
+      return
+    }
+
+    setActiveTool(null)
+    setSelectedVertex(null)
+    setSelectedEdgeIndex(null)
+    setRouteSource(null)
+    setRouteTarget(null)
+    setError('')
+    setStepSequence({ label, steps, currentIndex: 0, accumulateEdges })
+    setResult(steps[0])
+    setMessage(steps[0].summary.join(' '))
+  }
+
+  function advanceStepSequence() {
+    if (!stepSequence || stepSequence.currentIndex >= stepSequence.steps.length - 1) return
+    const currentIndex = stepSequence.currentIndex + 1
+    const nextStep = stepSequence.steps[currentIndex]
+    const nextResult = stepSequence.accumulateEdges && result
+      ? {
+          ...nextStep,
+          nodeStyles: new Map([...result.nodeStyles, ...nextStep.nodeStyles]),
+          edgeStyles: new Map([...result.edgeStyles, ...nextStep.edgeStyles]),
+        }
+      : nextStep
+    setStepSequence({ ...stepSequence, currentIndex })
+    setResult(nextResult)
+    setMessage(nextResult.summary.join(' '))
+  }
+
+  function cancelStepSequence() {
+    setStepSequence(null)
+    setMessage('Secuencia paso a paso cerrada; se conserva el resultado actual.')
+  }
+
   function calculateSpanningForest(maximize: boolean) {
     applyAlgorithmResult(minimumSpanningForest({ vertices, edges, directed }, maximize))
+  }
+
+  function startSpanningForestSteps(maximize: boolean) {
+    beginStepSequence(
+      'Kruskal',
+      minimumSpanningForestSteps({ vertices, edges, directed }, maximize),
+      true,
+    )
   }
 
   function calculateUnweightedSpanningForest() {
@@ -425,6 +568,18 @@ export function GraphEditor() {
     )
   }
 
+  function startRouteSteps(algorithm: 'dijkstra' | 'bellman-ford') {
+    if (routeSource === null) {
+      setError('Selecciona un vértice origen en el lienzo.')
+      return
+    }
+    const graph = { vertices, edges, directed }
+    const steps = algorithm === 'dijkstra'
+      ? dijkstraSteps(graph, routeSource, routeTarget ?? undefined)
+      : bellmanFordSteps(graph, routeSource, routeTarget ?? undefined)
+    beginStepSequence(algorithm === 'dijkstra' ? 'Dijkstra' : 'Bellman-Ford', steps)
+  }
+
   function calculateEccentricities() {
     applyAlgorithmResult(eccentricities({ vertices, edges, directed }))
   }
@@ -445,6 +600,10 @@ export function GraphEditor() {
     applyAlgorithmResult(exactColoring({ vertices, edges, directed }))
   }
 
+  function startColoringSteps() {
+    beginStepSequence('Coloración', exactColoringSteps({ vertices, edges, directed }))
+  }
+
   function calculateChromaticPolynomial() {
     applyAlgorithmResult(chromaticPolynomial({ vertices, edges, directed }))
   }
@@ -455,6 +614,46 @@ export function GraphEditor() {
 
   function calculateMaximumMatching() {
     applyAlgorithmResult(maximumMatching({ vertices, edges, directed }))
+  }
+
+  function calculateComplement() {
+    applyGraphOperation(
+      complementGraph({ vertices, edges, directed }),
+      'Complemento creado como grafo simple no dirigido.',
+    )
+  }
+
+  function calculateLineGraph() {
+    applyGraphOperation(
+      lineGraph({ vertices, edges, directed }),
+      'Grafo lineal creado como grafo simple no dirigido.',
+    )
+  }
+
+  function calculateBinaryOperation(operation: BinaryGraphOperation) {
+    if (!graphB) {
+      setError('Carga el grafo B antes de aplicar una operación binaria.')
+      return
+    }
+    const operationNames: Record<BinaryGraphOperation, string> = {
+      union: 'Unión',
+      intersection: 'Intersección',
+      'ring-sum': 'Suma simétrica',
+      join: 'Unión completa',
+      cartesian: 'Producto cartesiano',
+    }
+    applyGraphOperation(
+      binaryGraphOperation(operation, { vertices, edges, directed }, graphB),
+      `${operationNames[operation]} aplicada; se creó un grafo simple no dirigido.`,
+    )
+  }
+
+  function calculateAdjacencyMatrix() {
+    applyAlgorithmResult(adjacencyMatrix({ vertices, edges, directed }))
+  }
+
+  function calculateIncidenceMatrix() {
+    applyAlgorithmResult(incidenceMatrix({ vertices, edges, directed }))
   }
 
   function moveVertex(event: PointerEvent<SVGSVGElement>) {
@@ -512,6 +711,22 @@ export function GraphEditor() {
       )
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : 'No se pudo importar el grafo.')
+    } finally {
+      event.target.value = ''
+    }
+  }
+
+  async function importGraphB(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    try {
+      const importedGraph = validateGraphData(JSON.parse(await file.text()))
+      setGraphB(importedGraph)
+      setError('')
+      setMessage(`Grafo B cargado con ${importedGraph.vertices.length} vértices y ${importedGraph.edges.length} aristas; el grafo actual no se modificó.`)
+    } catch (caughtError) {
+      setError(caughtError instanceof Error ? caughtError.message : 'No se pudo cargar el grafo B.')
     } finally {
       event.target.value = ''
     }
@@ -607,23 +822,24 @@ export function GraphEditor() {
   }
 
   useEffect(() => {
-    if (activeTool === null) return
+    if (activeTool === null && stepSequence === null) return
 
     function handleEscape(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault()
         setActiveTool(null)
+        setStepSequence(null)
         setSelectedVertex(null)
         setSelectedEdgeIndex(null)
         setRouteSource(null)
         setRouteTarget(null)
-        setMessage('Herramienta cancelada.')
+        setMessage('Herramienta o secuencia cancelada.')
       }
     }
 
     window.addEventListener('keydown', handleEscape)
     return () => window.removeEventListener('keydown', handleEscape)
-  }, [activeTool])
+  }, [activeTool, stepSequence])
 
   const edgeGroups = new Map<string, Edge[]>()
   for (const edge of edges) {
@@ -754,6 +970,14 @@ export function GraphEditor() {
                 aria-label="Importar grafo desde JSON"
                 onChange={importGraph}
               />
+              <input
+                ref={graphBFileInputRef}
+                className="graphs-file-input"
+                type="file"
+                accept="application/json,.json"
+                aria-label="Cargar grafo B desde JSON"
+                onChange={importGraphB}
+              />
               <button type="button" className="graphs-button" onClick={exportGraph} disabled={vertices.length === 0}>
                 Exportar JSON
               </button>
@@ -767,6 +991,16 @@ export function GraphEditor() {
 
         <GraphToolsPanel
           activeTool={activeTool}
+          stepProgress={stepSequence === null
+            ? null
+            : {
+                label: stepSequence.label,
+                current: stepSequence.currentIndex + 1,
+                total: stepSequence.steps.length,
+              }}
+          graphBStatus={graphB
+            ? `Grafo B cargado: ${graphB.vertices.length} vértices y ${graphB.edges.length} aristas.`
+            : null}
           routeSource={routeSource}
           routeTarget={routeTarget}
           hasCurrentTree={currentTree !== null}
@@ -791,6 +1025,18 @@ export function GraphEditor() {
           onComputeChromaticPolynomial={calculateChromaticPolynomial}
           onComputeDominatingSet={calculateDominatingSet}
           onComputeMaximumMatching={calculateMaximumMatching}
+          onComplement={calculateComplement}
+          onLineGraph={calculateLineGraph}
+          onStartGraphEditTool={startGraphEditTool}
+          onRequestGraphBImport={() => graphBFileInputRef.current?.click()}
+          onBinaryOperation={calculateBinaryOperation}
+          onComputeAdjacencyMatrix={calculateAdjacencyMatrix}
+          onComputeIncidenceMatrix={calculateIncidenceMatrix}
+          onStartSpanningForestSteps={startSpanningForestSteps}
+          onStartRouteSteps={startRouteSteps}
+          onStartColoringSteps={startColoringSteps}
+          onNextStep={advanceStepSequence}
+          onCancelSteps={cancelStepSequence}
         />
 
         <section className="graphs-workspace" aria-label="Área de dibujo del grafo">

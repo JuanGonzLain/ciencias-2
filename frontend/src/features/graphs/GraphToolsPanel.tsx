@@ -1,11 +1,21 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import type { ActiveTool } from './graphTypes'
+import type { BinaryGraphOperation } from './algorithms/operationsMatrices'
 
 type RouteTool = Extract<ActiveTool, 'dijkstra' | 'bellman-ford'>
 type TreeSelectionTool = Extract<ActiveTool, 'fundamental-circuit' | 'fundamental-cut'>
+type GraphEditTool = Extract<ActiveTool, 'remove-vertex' | 'remove-edge' | 'contract-edge'>
+
+interface StepProgress {
+  label: string
+  current: number
+  total: number
+}
 
 interface GraphToolsPanelProps {
   activeTool: ActiveTool
+  stepProgress: StepProgress | null
+  graphBStatus: string | null
   routeSource: number | null
   routeTarget: number | null
   hasCurrentTree: boolean
@@ -30,10 +40,23 @@ interface GraphToolsPanelProps {
   onComputeChromaticPolynomial: () => void
   onComputeDominatingSet: () => void
   onComputeMaximumMatching: () => void
+  onComplement: () => void
+  onLineGraph: () => void
+  onStartGraphEditTool: (tool: GraphEditTool) => void
+  onRequestGraphBImport: () => void
+  onBinaryOperation: (operation: BinaryGraphOperation) => void
+  onComputeAdjacencyMatrix: () => void
+  onComputeIncidenceMatrix: () => void
+  onStartSpanningForestSteps: (maximize: boolean) => void
+  onStartRouteSteps: (algorithm: RouteTool) => void
+  onStartColoringSteps: () => void
+  onNextStep: () => void
+  onCancelSteps: () => void
 }
 
 const TABS = [
   { id: 'graph-actions', label: 'Acciones' },
+  { id: 'graph-operations', label: 'Operaciones y matrices' },
   { id: 'graph-trees', label: 'Árboles y ciclos' },
   { id: 'graph-distances', label: 'Pesos y distancias' },
   { id: 'graph-sets', label: 'Conjuntos y coloreado' },
@@ -61,6 +84,8 @@ function getToolLabel(tool: Exclude<ActiveTool, null>): string {
 
 export function GraphToolsPanel({
   activeTool,
+  stepProgress,
+  graphBStatus,
   routeSource,
   routeTarget,
   hasCurrentTree,
@@ -85,6 +110,18 @@ export function GraphToolsPanel({
   onComputeChromaticPolynomial,
   onComputeDominatingSet,
   onComputeMaximumMatching,
+  onComplement,
+  onLineGraph,
+  onStartGraphEditTool,
+  onRequestGraphBImport,
+  onBinaryOperation,
+  onComputeAdjacencyMatrix,
+  onComputeIncidenceMatrix,
+  onStartSpanningForestSteps,
+  onStartRouteSteps,
+  onStartColoringSteps,
+  onNextStep,
+  onCancelSteps,
 }: GraphToolsPanelProps) {
   const [activeTab, setActiveTab] = useState(TABS[0].id)
   const [maximizeSpanningTree, setMaximizeSpanningTree] = useState(false)
@@ -136,6 +173,70 @@ export function GraphToolsPanel({
         <button type="button" className="graphs-button" onClick={onClearResult}>
           Quitar resaltado
         </button>
+      </div>
+      <div
+        id="graph-operations-panel"
+        className="graphs-tools__panel graphs-tools__panel--operations"
+        role="tabpanel"
+        aria-labelledby="graph-operations-tab"
+        tabIndex={0}
+        hidden={activeTab !== 'graph-operations'}
+      >
+        <div className="graphs-tool-group">
+          <h3>Operaciones sobre el grafo</h3>
+          <div className="graphs-tool-actions">
+            <button type="button" className="graphs-button" onClick={onComplement}>
+              Complemento
+            </button>
+            <button type="button" className="graphs-button" onClick={onLineGraph}>
+              Grafo lineal
+            </button>
+            <button type="button" className="graphs-button" onClick={() => onStartGraphEditTool('remove-vertex')}>
+              Eliminar vértice
+            </button>
+            <button type="button" className="graphs-button" onClick={() => onStartGraphEditTool('remove-edge')}>
+              Eliminar arista
+            </button>
+            <button type="button" className="graphs-button" onClick={() => onStartGraphEditTool('contract-edge')}>
+              Contraer arista
+            </button>
+          </div>
+          <p>Eliminar y contraer requieren seleccionar un elemento en el lienzo. Las operaciones de construcción generan un grafo simple no dirigido sin etiquetas.</p>
+        </div>
+        <div className="graphs-tool-group">
+          <h3>Operaciones binarias</h3>
+          <button type="button" className="graphs-button" onClick={onRequestGraphBImport}>
+            Cargar grafo B
+          </button>
+          <p>{graphBStatus ?? 'Carga un JSON para usarlo como grafo B; el grafo actual no se reemplaza.'}</p>
+          <p>Se identifican vértices por id y aristas por presencia; las operaciones binarias colapsan paralelas y descartan etiquetas.</p>
+          <div className="graphs-tool-actions">
+            <button type="button" className="graphs-button" disabled={graphBStatus === null} onClick={() => onBinaryOperation('union')}>
+              Unión
+            </button>
+            <button type="button" className="graphs-button" disabled={graphBStatus === null} onClick={() => onBinaryOperation('intersection')}>
+              Intersección
+            </button>
+            <button type="button" className="graphs-button" disabled={graphBStatus === null} onClick={() => onBinaryOperation('ring-sum')}>
+              Suma simétrica
+            </button>
+            <button type="button" className="graphs-button" disabled={graphBStatus === null} onClick={() => onBinaryOperation('join')}>
+              Unión completa
+            </button>
+            <button type="button" className="graphs-button" disabled={graphBStatus === null} onClick={() => onBinaryOperation('cartesian')}>
+              Producto cartesiano
+            </button>
+          </div>
+        </div>
+        <div className="graphs-tool-group">
+          <h3>Matrices</h3>
+          <button type="button" className="graphs-button" onClick={onComputeAdjacencyMatrix}>
+            Matriz de adyacencia
+          </button>
+          <button type="button" className="graphs-button" onClick={onComputeIncidenceMatrix}>
+            Matriz de incidencia
+          </button>
+        </div>
       </div>
       <div
         id="graph-trees-panel"
@@ -224,6 +325,9 @@ export function GraphToolsPanel({
           <button type="button" className="graphs-button" onClick={onComputeColoring}>
             Coloración óptima χ(G)
           </button>
+          <button type="button" className="graphs-button" onClick={onStartColoringSteps}>
+            Coloración paso a paso
+          </button>
           <button type="button" className="graphs-button" onClick={onComputeChromaticPolynomial}>
             Polinomio cromático
           </button>
@@ -286,6 +390,13 @@ export function GraphToolsPanel({
           >
             Calcular árbol de expansión
           </button>
+          <button
+            type="button"
+            className="graphs-button"
+            onClick={() => onStartSpanningForestSteps(maximizeSpanningTree)}
+          >
+            Iniciar Kruskal paso a paso
+          </button>
         </fieldset>
 
         <div className="graphs-tool-group">
@@ -312,6 +423,14 @@ export function GraphToolsPanel({
               >
                 Calcular {activeTool === 'dijkstra' ? 'con Dijkstra' : 'con Bellman-Ford'}
               </button>
+              <button
+                type="button"
+                className="graphs-button"
+                disabled={routeSource === null}
+                onClick={() => onStartRouteSteps(activeTool)}
+              >
+                Iniciar paso a paso
+              </button>
             </div>
           )}
         </div>
@@ -333,6 +452,24 @@ export function GraphToolsPanel({
           <span>Herramienta activa: {getToolLabel(activeTool)}</span>
           <button type="button" className="graphs-button" onClick={onCancelTool}>
             Cancelar herramienta
+          </button>
+        </div>
+      )}
+      {stepProgress !== null && (
+        <div className="graphs-active-tool" role="status" aria-live="polite">
+          <span>
+            {stepProgress.label}: paso {stepProgress.current} de {stepProgress.total}
+          </span>
+          <button
+            type="button"
+            className="graphs-button"
+            onClick={onNextStep}
+            disabled={stepProgress.current >= stepProgress.total}
+          >
+            {stepProgress.current >= stepProgress.total ? 'Completado' : 'Siguiente'}
+          </button>
+          <button type="button" className="graphs-button" onClick={onCancelSteps}>
+            Cerrar pasos
           </button>
         </div>
       )}

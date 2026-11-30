@@ -1,4 +1,4 @@
-import type { GraphInput, ResultOverlay } from '../graphTypes'
+import type { GraphInput, NodeResultStyle, ResultOverlay } from '../graphTypes'
 
 const MAX_EXACT_VERTEX_COUNT = 15
 const MAX_POLYNOMIAL_VERTEX_COUNT = 10
@@ -52,7 +52,7 @@ function setResult(
   summary: string[],
   colorIndex = 0,
 ): ResultOverlay {
-  const nodeStyles = new Map<number, { colorIndex: number; tag: string }>()
+  const nodeStyles = new Map<number, NodeResultStyle>()
   for (const id of vertices) nodeStyles.set(id, { colorIndex, tag })
   return { ...emptyResult(), nodeStyles, summary }
 }
@@ -204,6 +204,57 @@ export function exactColoring(input: GraphInput): ResultOverlay {
       rows: [...classes].map(([color, vertices]) => [color + 1, `{${vertices.join(', ')}}`]),
     },
   }
+}
+
+export function exactColoringSteps(input: GraphInput): ResultOverlay[] {
+  const finalResult = exactColoring(input)
+  if (input.vertices.length === 0 || input.vertices.length > MAX_EXACT_VERTEX_COUNT) {
+    return [finalResult]
+  }
+
+  const { ids, adjacency } = createSimpleGraph(input)
+  const remaining = new Set(ids.map((_, index) => index))
+  const colored = new Set<number>()
+  const nodeStyles = new Map<number, NodeResultStyle>()
+  const steps: ResultOverlay[] = []
+
+  while (remaining.size > 0) {
+    let selected = -1
+    let bestSaturation = -1
+    let bestDegree = -1
+    for (const vertex of remaining) {
+      const neighborColors = new Set<number>()
+      for (const neighbor of adjacency[vertex]) {
+        if (!colored.has(neighbor)) continue
+        const color = finalResult.nodeStyles.get(ids[neighbor])?.colorIndex
+        if (color !== undefined) neighborColors.add(color)
+      }
+      if (
+        neighborColors.size > bestSaturation
+        || (neighborColors.size === bestSaturation && adjacency[vertex].size > bestDegree)
+      ) {
+        selected = vertex
+        bestSaturation = neighborColors.size
+        bestDegree = adjacency[vertex].size
+      }
+    }
+
+    if (selected === -1) break
+    const vertexId = ids[selected]
+    const style = finalResult.nodeStyles.get(vertexId)
+    if (style) nodeStyles.set(vertexId, style)
+    colored.add(selected)
+    remaining.delete(selected)
+    steps.push({
+      nodeStyles: new Map(nodeStyles),
+      edgeStyles: new Map(),
+      summary: [`Paso ${steps.length + 1} de ${ids.length}: vértice ${vertexId} coloreado con el color ${(style?.colorIndex ?? 0) + 1}.`],
+    })
+  }
+
+  steps[steps.length - 1].summary.push(...finalResult.summary)
+  steps[steps.length - 1].table = finalResult.table
+  return steps
 }
 
 function countBits(mask: number): number {

@@ -116,6 +116,53 @@ export function minimumSpanningForest(
   }
 }
 
+export function minimumSpanningForestSteps(
+  input: WeightedGraphInput,
+  maximize = false,
+): ResultOverlay[] {
+  const parsed = parseWeights(input)
+  if (isResultOverlay(parsed)) return [parsed]
+
+  const disjointSet = new DisjointSet(input.vertices.map(({ id }) => id))
+  const orderedEdges = [...parsed].sort((left, right) => (
+    (maximize ? right.weight - left.weight : left.weight - right.weight)
+    || left.index - right.index
+  ))
+  const steps: ResultOverlay[] = [{
+    ...emptyStyles(),
+    summary: [`Inicio de Kruskal ${maximize ? 'máximo' : 'mínimo'}: aristas ordenadas por peso.`],
+  }]
+  let totalWeight = 0
+  let branches = 0
+
+  for (const [stepIndex, edge] of orderedEdges.entries()) {
+    const isBranch = disjointSet.union(edge.source, edge.target)
+    const style = isBranch ? 'tree' : 'chord'
+    if (isBranch) {
+      totalWeight += edge.weight
+      branches += 1
+    }
+    steps.push({
+      ...emptyStyles(),
+      edgeStyles: new Map([[edge.index, style]]),
+      summary: [
+        `Paso ${stepIndex + 1} de ${orderedEdges.length}: arista #${edge.index + 1} (${formatNumber(edge.weight)}) ${isBranch ? 'aceptada como rama' : 'descartada como cuerda'}.`,
+      ],
+    })
+  }
+
+  const components = disjointSet.componentCount()
+  const rank = input.vertices.length - components
+  const nullity = input.edges.length - input.vertices.length + components
+  const structure = components <= 1 ? 'Árbol de expansión' : 'Bosque de expansión'
+  const summary = [
+    `${structure} ${maximize ? 'máximo' : 'mínimo'} de Kruskal; peso total: ${formatNumber(totalWeight)}.`,
+    `Vértices: ${input.vertices.length}; aristas: ${input.edges.length}; ramas: ${branches}; cuerdas: ${input.edges.length - branches}; rango: ${rank}; nulidad: ${nullity}; componentes: ${components}.`,
+  ]
+  steps[steps.length - 1].summary.push(...summary)
+  return steps
+}
+
 function initializeDistances(vertices: Vertex[], source: number) {
   const distances = new Map(vertices.map(({ id }) => [id, Number.POSITIVE_INFINITY]))
   const previousEdges = new Map<number, number>()
@@ -181,6 +228,28 @@ function createRouteResult(
       `Vértices alcanzables: ${[...distances].filter(([, distance]) => Number.isFinite(distance)).length} de ${input.vertices.length}.`,
     ]
   }
+  return overlay
+}
+
+function createRouteStep(
+  input: WeightedGraphInput,
+  distances: Map<number, number>,
+  previousEdges: Map<number, number>,
+  source: number,
+  target: number | undefined,
+  edgeByIndex: Map<number, WeightedEdge>,
+  stepSummary: string,
+): ResultOverlay {
+  const overlay = shortestPathStyles(input.vertices, distances, previousEdges)
+  if (target !== undefined) {
+    overlay.edgeStyles.clear()
+    if (Number.isFinite(distances.get(target))) {
+      for (const edgeIndex of reconstructPath(source, target, previousEdges, edgeByIndex)) {
+        overlay.edgeStyles.set(edgeIndex, 'highlight')
+      }
+    }
+  }
+  overlay.summary = [stepSummary]
   return overlay
 }
 
@@ -250,6 +319,80 @@ export function dijkstra(
   )
 }
 
+export function dijkstraSteps(
+  input: WeightedGraphInput,
+  source: number,
+  target?: number,
+): ResultOverlay[] {
+  const parsed = parseWeights(input)
+  if (isResultOverlay(parsed)) return [parsed]
+  if (!input.vertices.some(({ id }) => id === source)) {
+    return [{ ...emptyStyles(), summary: [`El vértice origen ${source} no existe.`] }]
+  }
+
+  if (parsed.some(({ weight }) => weight < 0)) return [dijkstra(input, source, target)]
+
+  const arcs = createArcs(parsed, input.directed)
+  const outgoing = new Map<number, Arc[]>()
+  for (const arc of arcs) {
+    const neighbors = outgoing.get(arc.source) ?? []
+    neighbors.push(arc)
+    outgoing.set(arc.source, neighbors)
+  }
+
+  const edgeByIndex = new Map(parsed.map((edge) => [edge.index, edge]))
+  const { distances, previousEdges } = initializeDistances(input.vertices, source)
+  const steps = [createRouteStep(
+    input,
+    distances,
+    previousEdges,
+    source,
+    target,
+    edgeByIndex,
+    `Inicio de Dijkstra desde el vértice ${source}.`,
+  )]
+  const pending = new Set(input.vertices.map(({ id }) => id))
+  let settledCount = 0
+
+  while (pending.size > 0) {
+    let current: number | undefined
+    let bestDistance = Number.POSITIVE_INFINITY
+    for (const id of pending) {
+      const distance = distances.get(id) ?? Number.POSITIVE_INFINITY
+      if (distance < bestDistance) {
+        current = id
+        bestDistance = distance
+      }
+    }
+    if (current === undefined) break
+
+    pending.delete(current)
+    settledCount += 1
+    for (const arc of outgoing.get(current) ?? []) {
+      if (!pending.has(arc.target)) continue
+      const candidate = bestDistance + arc.weight
+      if (candidate < (distances.get(arc.target) ?? Number.POSITIVE_INFINITY)) {
+        distances.set(arc.target, candidate)
+        previousEdges.set(arc.target, arc.edgeIndex)
+      }
+    }
+    steps.push(createRouteStep(
+      input,
+      distances,
+      previousEdges,
+      source,
+      target,
+      edgeByIndex,
+      `Paso ${settledCount}: se fijó la distancia de ${current} en ${formatNumber(bestDistance)}.`,
+    ))
+  }
+
+  steps[steps.length - 1].summary.push(
+    ...createRouteResult(input, distances, previousEdges, source, target, edgeByIndex, 'Dijkstra').summary,
+  )
+  return steps
+}
+
 export function bellmanFord(
   input: WeightedGraphInput,
   source: number,
@@ -305,6 +448,75 @@ export function bellmanFord(
     new Map(parsed.map((edge) => [edge.index, edge])),
     'Bellman-Ford',
   )
+}
+
+export function bellmanFordSteps(
+  input: WeightedGraphInput,
+  source: number,
+  target?: number,
+): ResultOverlay[] {
+  const parsed = parseWeights(input)
+  if (isResultOverlay(parsed)) return [parsed]
+  if (!input.vertices.some(({ id }) => id === source)) {
+    return [{ ...emptyStyles(), summary: [`El vértice origen ${source} no existe.`] }]
+  }
+  if (!input.directed && parsed.some(({ weight }) => weight < 0)) {
+    return [bellmanFord(input, source, target)]
+  }
+
+  const arcs = createArcs(parsed, input.directed)
+  const edgeByIndex = new Map(parsed.map((edge) => [edge.index, edge]))
+  const { distances, previousEdges } = initializeDistances(input.vertices, source)
+  const steps = [createRouteStep(
+    input,
+    distances,
+    previousEdges,
+    source,
+    target,
+    edgeByIndex,
+    `Inicio de Bellman-Ford desde el vértice ${source}.`,
+  )]
+  for (let iteration = 1; iteration < input.vertices.length; iteration += 1) {
+    let changed = false
+    for (const arc of arcs) {
+      const fromDistance = distances.get(arc.source) ?? Number.POSITIVE_INFINITY
+      if (!Number.isFinite(fromDistance)) continue
+      const candidate = fromDistance + arc.weight
+      if (candidate < (distances.get(arc.target) ?? Number.POSITIVE_INFINITY)) {
+        distances.set(arc.target, candidate)
+        previousEdges.set(arc.target, arc.edgeIndex)
+        changed = true
+      }
+    }
+    steps.push(createRouteStep(
+      input,
+      distances,
+      previousEdges,
+      source,
+      target,
+      edgeByIndex,
+      `Iteración ${iteration}: ${changed ? 'se actualizaron distancias.' : 'no hubo cambios; el algoritmo converge.'}`,
+    ))
+    if (!changed) break
+  }
+
+  const hasReachableNegativeCycle = arcs.some((arc) => {
+    const fromDistance = distances.get(arc.source) ?? Number.POSITIVE_INFINITY
+    return Number.isFinite(fromDistance)
+      && fromDistance + arc.weight < (distances.get(arc.target) ?? Number.POSITIVE_INFINITY)
+  })
+  if (hasReachableNegativeCycle) {
+    steps.push({
+      ...emptyStyles(),
+      summary: [`Bellman-Ford detectó un ciclo negativo alcanzable desde ${source}; las distancias mínimas no están definidas.`],
+    })
+    return steps
+  }
+
+  steps[steps.length - 1].summary.push(
+    ...createRouteResult(input, distances, previousEdges, source, target, edgeByIndex, 'Bellman-Ford').summary,
+  )
+  return steps
 }
 
 export function eccentricities(input: WeightedGraphInput): ResultOverlay {
