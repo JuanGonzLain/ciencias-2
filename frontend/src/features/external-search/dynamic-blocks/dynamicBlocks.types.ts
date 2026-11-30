@@ -1,3 +1,4 @@
+// Define los tipos de hash, bloques y pasos del índice dinámico.
 export type DynamicHashFunction = 'mod'
 export type DynamicBlockStatus = 'ready' | 'hashing' | 'inserted' | 'overflow-created' | 'searching' | 'found' | 'not-found'
 

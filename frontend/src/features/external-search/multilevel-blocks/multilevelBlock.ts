@@ -1,3 +1,4 @@
+// Construye niveles de índices y localiza registros en bloques ordenados.
 import type { MultilevelStructure } from './multilevelBlock.types'
 
 /** Construye bloques ordenados y niveles de índice cada vez más pequeños. */

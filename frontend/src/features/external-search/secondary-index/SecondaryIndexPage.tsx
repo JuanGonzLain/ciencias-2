@@ -1,3 +1,4 @@
+// HTML y vista de la búsqueda mediante un índice secundario denso.
 import { useMemo, useState } from 'react'
 import { AppLayout } from '../../../components/layout/AppLayout'
 import { PageContainer } from '../../../components/layout/PageContainer'
@@ -19,6 +20,7 @@ export function SecondaryIndexPage() {
   const structure = useMemo(() => buildSecondaryIndex(keys), [keys])
   const matches = searchedTarget === null ? [] : searchSecondaryIndex(structure, searchedTarget)
 
+  // HTML y vista del formulario y del índice secundario.
   return <AppLayout><PageContainer className="secondary-page">
     <NavigationContext backTo="/busquedas/externas/indices" backLabel="Volver a índices" items={[{ label: 'Inicio', to: '/' }, { label: 'Externas', to: '/busquedas/externas' }, { label: 'Índices', to: '/busquedas/externas/indices' }, { label: 'Secundario' }]} />
     <header className="secondary-intro"><Badge>Índice denso</Badge><h1>Índice secundario</h1><p>Relaciona una clave no ordenada con uno o varios registros del archivo.</p></header>

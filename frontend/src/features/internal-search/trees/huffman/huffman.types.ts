@@ -1,3 +1,4 @@
+// Define los tipos de nodos, pasos y resultados del árbol de Huffman.
 export interface HuffmanNode {
   id: string
   character: string | null

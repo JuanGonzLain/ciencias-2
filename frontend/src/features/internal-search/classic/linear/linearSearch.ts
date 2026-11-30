@@ -1,3 +1,4 @@
+// Genera los pasos de una búsqueda lineal desde el primer elemento.
 import type { LinearSearchInput, LinearSearchStep } from './linearSearch.types'
 
 /**

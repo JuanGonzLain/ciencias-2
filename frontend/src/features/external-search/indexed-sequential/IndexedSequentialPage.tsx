@@ -1,3 +1,4 @@
+// HTML y vista de la búsqueda secuencial indexada por bloques.
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { AppLayout } from '../../../components/layout/AppLayout'
 import { PageContainer } from '../../../components/layout/PageContainer'
@@ -76,6 +77,7 @@ export function IndexedSequentialPage() {
     setCurrentStep(step)
   }
 
+  // HTML y vista del formulario y de la búsqueda secuencial indexada.
   return (
     <AppLayout>
       <PageContainer className="indexed-page">

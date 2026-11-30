@@ -1,7 +1,9 @@
+// HTML y vista del encabezado común de la aplicación.
 import { Link } from 'react-router-dom'
 import logoMark from '../../assets/icons/logo-mark.svg'
 
 export function AppHeader() {
+  // HTML y vista del encabezado y sus enlaces principales.
   return (
     <header className="app-header">
       <Link className="app-header__brand" to="/" aria-label="Ir al inicio">

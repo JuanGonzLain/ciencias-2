@@ -1,3 +1,4 @@
+// Construye un índice secundario y simula la localización de sus registros.
 import type { SecondaryIndexStructure, SecondaryRecord } from './secondaryIndex.types'
 
 /** Construye un índice denso: cada clave secundaria conserva todas sus referencias. */

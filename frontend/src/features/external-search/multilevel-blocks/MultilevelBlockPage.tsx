@@ -1,3 +1,4 @@
+// HTML y vista de la búsqueda mediante índices multinivel.
 import { useMemo, useState, type FormEvent } from 'react'
 import { AppLayout } from '../../../components/layout/AppLayout'
 import { PageContainer } from '../../../components/layout/PageContainer'
@@ -29,6 +30,7 @@ export function MultilevelBlockPage() {
     setValuesInput(''); setTargetInput(''); setStep(0)
   }
 
+  // HTML y vista del formulario y de los niveles de índice.
   return <AppLayout><PageContainer className="multilevel-page">
     <NavigationContext backTo="/busquedas/externas" backLabel="Volver a búsquedas externas" items={[{ label: 'Inicio', to: '/' }, { label: 'Externas', to: '/busquedas/externas' }, { label: 'Bloques multinivel' }]} />
     <header className="multilevel-intro"><Badge>Índice jerárquico</Badge><h1>Búsqueda por bloques multinivel</h1><p>Primero crea la estructura vacía. Después inserta cada registro y observa cómo crecen sus niveles.</p></header>

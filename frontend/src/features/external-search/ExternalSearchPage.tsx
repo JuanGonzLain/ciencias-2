@@ -1,3 +1,4 @@
+// HTML y vista del menú de búsquedas organizadas en archivos externos.
 import folderIcon from '../../assets/icons/figma-d8ac438a-c62d-4c78-befd-bb69e5efa5cf.svg'
 import searchIcon from '../../assets/icons/figma-24db40fe-6b7e-48f3-b264-4b92e19d3aa6.svg'
 import arrowIcon from '../../assets/icons/figma-9b38176c-4366-462d-bd07-964f3bb4b561.svg'
@@ -14,6 +15,7 @@ const options = [
 ] as const
 
 export function ExternalSearchPage() {
+  // HTML y vista de las categorías de búsqueda externa.
   return <AppLayout><PageContainer className="catalog-page">
     <NavigationContext items={[{label:'Inicio',to:'/'},{label:'Búsquedas',to:'/busquedas'},{label:'Externas'}]} />
     <PageHero eyebrow="Búsquedas externas" title="Índices externos" description="Consulte recursos de almacenamiento fuera de la memoria principal" />

@@ -1,3 +1,4 @@
+// Calcula posiciones de búsqueda usando residuos simples o doble hashing.
 import type {
   MultipleResidueAction,
   MultipleResidueCell,

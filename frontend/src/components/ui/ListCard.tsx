@@ -1,3 +1,4 @@
+// HTML y vista de una tarjeta que agrupa contenido en formato de lista.
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge } from './Badge'

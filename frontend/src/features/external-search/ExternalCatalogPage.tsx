@@ -1,3 +1,4 @@
+// HTML y vista del catálogo de métodos de búsqueda externa.
 import folderIcon from '../../assets/icons/figma-d8ac438a-c62d-4c78-befd-bb69e5efa5cf.svg'
 import searchIcon from '../../assets/icons/figma-24db40fe-6b7e-48f3-b264-4b92e19d3aa6.svg'
 import arrowIcon from '../../assets/icons/figma-9b38176c-4366-462d-bd07-964f3bb4b561.svg'
@@ -19,6 +20,7 @@ function ExternalCatalog({ eyebrow, title, description, currentLabel, parent, op
     { label: currentLabel },
   ]
 
+  // HTML y vista del catálogo de opciones de búsqueda externa.
   return <AppLayout><PageContainer className="catalog-page">
     <NavigationContext items={items} />
     <PageHero eyebrow={eyebrow} title={title} description={description} />

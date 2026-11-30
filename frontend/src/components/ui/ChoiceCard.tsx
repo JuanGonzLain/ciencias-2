@@ -1,3 +1,4 @@
+// HTML y vista de una tarjeta seleccionable para elegir una opción.
 import { Link } from 'react-router-dom'
 import { IconBox } from './IconBox'
 

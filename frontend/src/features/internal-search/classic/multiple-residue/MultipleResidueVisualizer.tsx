@@ -1,3 +1,4 @@
+// HTML y vista de las posiciones consultadas por residuos múltiples.
 import { formatMultipleResidueKey } from './multipleResidue'
 import type { MultipleResidueMode, MultipleResidueStep } from './multipleResidue.types'
 

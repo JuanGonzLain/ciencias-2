@@ -1,3 +1,4 @@
+// Construye y recorre un índice de bloques dinámicos con totales acumulados.
 import type { TotalsConfiguration, TotalsIndexEntry, TotalsLeaf, TotalsStep } from './dynamicBlocksTotals.types'
 
 function hash(value: number, bucketCount: number) {

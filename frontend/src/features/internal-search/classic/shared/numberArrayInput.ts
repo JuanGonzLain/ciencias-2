@@ -1,3 +1,4 @@
+// Convierte texto separado por comas en una lista validada de números.
 const MAX_ARRAY_SIZE = 30
 
 /** Convierte "8, 3, 12" en [8, 3, 12] y rechaza entradas ambiguas. */

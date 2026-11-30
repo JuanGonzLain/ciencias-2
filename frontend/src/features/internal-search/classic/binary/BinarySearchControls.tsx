@@ -1,3 +1,4 @@
+// HTML y vista de los controles de la búsqueda binaria.
 interface BinarySearchControlsProps {
   currentStep: number
   totalSteps: number
@@ -20,6 +21,7 @@ export function BinarySearchControls({
   const atStart = currentStep === 0
   const atEnd = currentStep === totalSteps - 1
 
+  // HTML y vista de los campos y botones de configuración de la búsqueda.
   return (
     <div className="binary-controls" aria-label="Controles de ejecución">
       <div className="binary-controls__buttons">

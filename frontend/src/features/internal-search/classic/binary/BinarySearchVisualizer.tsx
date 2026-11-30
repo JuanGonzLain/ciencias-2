@@ -1,3 +1,4 @@
+// HTML y vista de los intervalos y pasos de la búsqueda binaria.
 import type { BinarySearchStep } from './binarySearch.types'
 
 interface BinarySearchVisualizerProps {
@@ -12,6 +13,7 @@ export function BinarySearchVisualizer({
   capacity = values.length,
 }: BinarySearchVisualizerProps) {
   const slots = Array.from({ length: capacity }, (_, index) => values[index])
+  // HTML y vista de la lista ordenada y del intervalo activo.
   return (
     <section
       className="binary-visualizer"

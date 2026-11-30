@@ -1,8 +1,10 @@
+// HTML y vista de los bloques dinámicos y del recorrido de búsqueda.
 import type { DynamicBlockStep } from './dynamicBlocks.types'
 
 export function DynamicBlocksVisualizer({ step }: { step: DynamicBlockStep }) {
   const primaryIndices = [...new Set(step.blocks.map((block) => block.primaryIndex))]
 
+  // HTML y vista de los bloques dinámicos durante cada paso.
   return (
     <section className="dynamic-blocks-visualizer" aria-live="polite">
       <div className="dynamic-hash-operation">

@@ -1,7 +1,9 @@
+// HTML y vista de los pasos de búsqueda binaria en índice y bloque.
 import type { IndexedSequentialStructure } from '../indexed-sequential/indexedSequential.types'
 import type { ExternalBinaryStep } from './externalBinary.types'
 
 export function ExternalBinaryVisualizer({ structure, step }: { structure: IndexedSequentialStructure; step: ExternalBinaryStep }) {
+  // HTML y vista del índice, bloque activo y resultado de la búsqueda.
   return (
     <section className="external-binary-visualizer" aria-live="polite">
       <div className="external-index-section">

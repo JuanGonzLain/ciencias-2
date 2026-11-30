@@ -1,3 +1,4 @@
+// HTML y vista del catálogo de búsquedas internas en memoria.
 import alignIcon from '../../assets/icons/figma-8352d33a-40d7-4b97-b7be-5fcca61a8cda.svg'
 import binaryIcon from '../../assets/icons/figma-0e79cb6d-a553-4d7f-89ae-edde02e3022e.svg'
 import keyIcon from '../../assets/icons/figma-e5ba3982-b516-48ac-9d25-d044bebe5a1c.svg'
@@ -21,6 +22,7 @@ const algorithms = [
 ] as const
 
 export function InternalSearchPage() {
+  // HTML y vista de las categorías de búsqueda interna.
   return <AppLayout><PageContainer className="catalog-page">
     <NavigationContext items={[{label:'Inicio',to:'/'},{label:'Búsquedas',to:'/busquedas'},{label:'Internas'}]} />
     <PageHero eyebrow="Búsquedas internas" title="Algoritmos de búsqueda" description="Seleccione una de las siguientes técnicas clásicas de búsqueda en memoria principal" />

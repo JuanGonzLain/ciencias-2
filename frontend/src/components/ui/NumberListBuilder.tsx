@@ -1,3 +1,4 @@
+// HTML y vista para introducir, validar y construir listas numéricas.
 import { useState, type KeyboardEvent } from 'react'
 
 interface NumberListBuilderProps {
@@ -82,6 +83,7 @@ export function NumberListBuilder({
   }
 
   if (!structureCreated) {
+    // HTML y vista de la lista de números y sus controles de edición.
     return (
       <fieldset className="number-list-builder number-list-builder--setup">
         <legend>{label}</legend>

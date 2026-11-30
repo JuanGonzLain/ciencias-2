@@ -1,3 +1,4 @@
+// Simula la búsqueda binaria en dos niveles: índice y bloque seleccionado.
 import type { IndexedSequentialStructure } from '../indexed-sequential/indexedSequential.types'
 import type { ExternalBinaryStep } from './externalBinary.types'
 

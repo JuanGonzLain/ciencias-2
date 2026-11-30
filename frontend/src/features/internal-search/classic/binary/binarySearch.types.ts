@@ -1,3 +1,4 @@
+// Define los estados, entradas y pasos de la búsqueda binaria.
 export type BinarySearchStatus = 'ready' | 'checking' | 'found' | 'not-found'
 
 export interface BinarySearchInput {

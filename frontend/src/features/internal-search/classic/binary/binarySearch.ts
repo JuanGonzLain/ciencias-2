@@ -1,3 +1,4 @@
+// Genera los pasos de una búsqueda binaria sobre una lista ordenada.
 import type { BinarySearchInput, BinarySearchStep } from './binarySearch.types'
 
 /**

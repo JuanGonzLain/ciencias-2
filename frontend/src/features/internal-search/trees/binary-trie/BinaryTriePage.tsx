@@ -1,3 +1,4 @@
+// HTML y vista de la página de búsqueda en un trie binario.
 import { useMemo, useState, type FormEvent } from 'react'
 import { AppLayout } from '../../../../components/layout/AppLayout'
 import { PageContainer } from '../../../../components/layout/PageContainer'
@@ -66,6 +67,7 @@ export function BinaryTriePage() {
     }
   }
 
+  // HTML y vista del formulario y del recorrido del trie binario.
   return (
     <AppLayout>
       <PageContainer className="binary-trie-page">

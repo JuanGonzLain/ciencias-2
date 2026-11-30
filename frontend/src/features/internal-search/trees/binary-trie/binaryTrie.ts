@@ -1,3 +1,4 @@
+// Construye un trie binario y genera los pasos de búsqueda de una clave.
 import type {
   BinaryTrieNode,
   BinaryTrieSearchStep,

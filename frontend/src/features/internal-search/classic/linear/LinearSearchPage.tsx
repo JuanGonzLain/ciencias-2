@@ -1,3 +1,4 @@
+// HTML y vista de la página de búsqueda lineal.
 import { useEffect, useMemo, useState } from 'react'
 import { AppLayout } from '../../../../components/layout/AppLayout'
 import { PageContainer } from '../../../../components/layout/PageContainer'
