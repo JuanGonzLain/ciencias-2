@@ -474,6 +474,19 @@ Se calcula a partir de los conjuntos independientes y los matchings.
 | **Vértices** | α(G) | β(G) = mínimo cubrimiento por vértices |
 | **Aristas** | α′(G) = matching máximo | β′(G) = mínimo cubrimiento por aristas |
 
+## 9. Detalles matemáticos — pendiente
+
+> **Placeholder:** completar esta sección con la fundamentación matemática de cada algoritmo.
+
+Debe incluir, como mínimo:
+
+- complejidad temporal y espacial de las búsquedas internas;
+- funciones hash, módulo, truncamiento, plegamiento, cuadrado medio y sondeo;
+- representación binaria y profundidad del trie;
+- frecuencias, propiedad voraz y longitud esperada de Huffman;
+- organización de índices, bloques, fan-out y costos de acceso externo;
+- grafos: caminos mínimos, árboles de expansión, matrices, coloración, emparejamientos y conjuntos;
+- condiciones de validez, límites implementados y diferencias entre el modelo educativo y una implementación de almacenamiento real.
 
 ## 10. Observaciones técnicas
 
