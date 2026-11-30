@@ -303,19 +303,177 @@ Las pruebas unitarias disponibles se concentran en los algoritmos de grafos:
 - `weightsDistances.test.ts`
 - `graphUtils.test.ts`
 
-## 9. Detalles matemáticos — pendiente
+## 9. Detalles matemáticos
 
-> **Placeholder:** completar esta sección con la fundamentación matemática de cada algoritmo.
+**Notación:** G = (V, E), n = |V|, m = |E|, c = número de componentes conexas, Δ = grado máximo, deg(v) = grado del vértice v.
 
-Debe incluir, como mínimo:
+Esta sección resume las relaciones matemáticas utilizadas por los módulos de grafos. Las fórmulas deben interpretarse junto con las restricciones y convenciones descritas en el código.
 
-- complejidad temporal y espacial de las búsquedas internas;
-- funciones hash, módulo, truncamiento, plegamiento, cuadrado medio y sondeo;
-- representación binaria y profundidad del trie;
-- frecuencias, propiedad voraz y longitud esperada de Huffman;
-- organización de índices, bloques, fan-out y costos de acceso externo;
-- grafos: caminos mínimos, árboles de expansión, matrices, coloración, emparejamientos y conjuntos;
-- condiciones de validez, límites implementados y diferencias entre el modelo educativo y una implementación de almacenamiento real.
+### 9.1. Fundamentos y operaciones
+
+#### 9.1.1. Grafos
+Estructura formada por vértices y aristas. Incluye grado, subgrafos, caminos y conexidad.
+- Lema del apretón de manos: Σ deg(v) = 2m.
+- Dirigido: Σ grado de entrada = Σ grado de salida = m.
+
+#### 9.1.2. Operaciones sobre un grafo
+- **G − v:** quita el vértice y sus aristas incidentes.
+- **G − e:** quita una arista.
+- **Contracción G/e:** fusiona los extremos de e. Resultado: n − 1 vértices y m − 1 aristas.
+- **Grafo línea L(G):** un vértice por cada arista de G; dos vértices son adyacentes si las aristas comparten un extremo.
+  - |V(L)| = m
+  - |E(L)| = Σ C(deg(v), 2)
+
+#### 9.1.3. Complemento
+Ḡ tiene los mismos vértices y exactamente las aristas que le faltan a G.
+- m + m̄ = n(n − 1)/2
+- deg_Ḡ(v) = n − 1 − deg_G(v)
+
+#### 9.1.4. Operaciones entre dos grafos
+- **Unión G₁ ∪ G₂:** V₁ ∪ V₂ y E₁ ∪ E₂.
+- **Intersección G₁ ∩ G₂:** V₁ ∩ V₂ y E₁ ∩ E₂.
+- **Suma anillo G₁ ⊕ G₂:** las aristas que están en uno solo de los dos (E₁ Δ E₂).
+- **Join G₁ + G₂:** unión disjunta más todas las aristas entre ambos.
+  - n = n₁ + n₂
+  - m = m₁ + m₂ + n₁·n₂
+- **Producto cartesiano G₁ □ G₂:**
+  - n = n₁·n₂
+  - m = m₁·n₂ + m₂·n₁
+
+#### 9.1.5. Matrices
+| Matriz | Filas | Columnas | Entrada |
+|---|---|---|---|
+| **Adyacencia A** | vértices (n) | vértices (n) | a_ij = número de aristas entre i y j (dirigido: de i a j) |
+| **Incidencia B** | vértices (n) | aristas (m) | b_ij = 1 si el vértice i incide en la arista j (dirigido: +1 sale, −1 entra) |
+| **Circuitos B_c** | circuitos | aristas (m) | 1 si la arista pertenece al circuito |
+
+- En un grafo simple no dirigido, A es simétrica y la suma de la fila i es deg(i).
+- rango(B) = n − c.
+- B·Bᵀ = D + A (incidencia sin signo) o D − A (incidencia orientada), con D = matriz diagonal de grados.
+
+### 9.2. Árboles y estructura de ciclos
+
+#### 9.2.1. Árbol de expansión
+Subgrafo conexo, sin ciclos, que contiene todos los vértices.
+- Ramas = n − 1.
+- Cuerdas = m − n + 1.
+- Número de árboles de expansión (Kirchhoff): cualquier cofactor de L = D − A.
+- Cayley: Kₙ tiene n^(n−2) árboles de expansión.
+
+#### 9.2.2. Ramas, cuerdas, rango y nulidad
+Se calculan a partir del árbol de expansión.
+- Rango = n − c.
+- Nulidad μ = m − n + c.
+- Rango + nulidad = m.
+
+#### 9.2.3. Circuito fundamental
+Se calcula a partir del árbol de expansión: una cuerda más el único camino del árbol entre sus extremos. Hay μ circuitos fundamentales.
+
+#### 9.2.4. Conjunto de corte fundamental
+Se calcula a partir del árbol de expansión: una rama más las aristas que cruzan entre las dos partes del árbol al quitarla. Hay n − 1 cortes fundamentales.
+
+#### 9.2.5. Matrices fundamentales
+Se ordenan las columnas con las cuerdas primero.
+| Matriz | Filas | Columnas | Forma |
+|---|---|---|---|
+| **Circuitos fundamentales B_f** | μ (una por cuerda) | m | [ I_μ \| B_ft ] |
+| **Cortes fundamentales Q_f** | n − 1 (una por rama) | m | [ Q_fc \| I_(n−1) ] |
+
+- B_ft = Q_fcᵀ (mod 2).
+- B_f · Q_fᵀ = 0 (mod 2).
+
+#### 9.2.6. Distancia entre árboles generados
+Se calcula a partir de los dos árboles T₁ y T₂.
+- d(T₁, T₂) = |E(T₁) − E(T₂)| = número de aristas de T₁ que no están en T₂.
+- Máximo: n − 1.
+- d = 1 si T₂ sale de T₁ con un solo intercambio rama ↔ cuerda.
+
+### 9.3. Pesos y distancias
+
+#### 9.3.1. Etiquetado de aristas y vértices
+Función w: E → ℝ (o V → ℝ). El peso de un subgrafo es la suma de los pesos de sus aristas.
+
+#### 9.3.2. Grafos ponderados y árboles de expansión mínimo y máximo
+Se calcula a partir del árbol de expansión más los pesos.
+- **Kruskal:** ordena las aristas por peso y agrega cada una si no forma ciclo. O(m log m).
+- **Prim:** crece desde un vértice tomando la arista más barata hacia afuera.
+- Para el máximo se ordena al revés.
+
+#### 9.3.3. Distancias y caminos mínimos
+d(u, v) = peso mínimo entre todos los caminos de u a v (∞ si no hay camino).
+
+#### 9.3.4. Algoritmo de Bellman-Ford
+Admite pesos negativos.
+- Repite n − 1 veces para cada arista (u, v): d[v] = min(d[v], d[u] + w(u, v)).
+- Si una pasada n adicional mejora algún valor, hay ciclo negativo.
+- Complejidad: O(n·m).
+
+#### 9.3.5. Dijkstra
+Exige w ≥ 0. Fija en cada paso el vértice no visitado con menor distancia y relaja sus aristas. Complejidad: O((n + m) log n) con heap.
+
+#### 9.3.6. Floyd-Warshall (todas las distancias)
+d_ij^(k) = min( d_ij^(k−1), d_ik^(k−1) + d_kj^(k−1) ). Complejidad: O(n³).
+
+#### 9.3.7. Excentricidad, radio, diámetro y centro
+Se calculan a partir de la matriz de distancias.
+- e(v) = máx_u d(v, u): máximo de la fila v.
+- Radio r = mín e(v).
+- Diámetro d = máx e(v).
+- Centro = { v : e(v) = r }.
+- r ≤ d ≤ 2r.
+
+### 9.4. Conjuntos especiales y coloreado
+
+#### 9.4.1. Conjuntos independientes
+S ⊆ V sin dos vértices adyacentes.
+
+#### 9.4.2. Máximos y maximales
+- **Maximal:** no se puede ampliar.
+- **Máximo:** tiene el mayor tamaño posible.
+- Todo máximo es maximal; el recíproco es falso.
+
+#### 9.4.3. Número de independencia α(G)
+Se calcula a partir del conjunto independiente máximo: α(G) = |S|.
+- α(G) = ω(Ḡ), donde ω es el tamaño de la clique máxima.
+- α ≥ n/(Δ + 1).
+
+#### 9.4.4. Coloreado
+Función c: V → {1, …, k} con c(u) ≠ c(v) para toda arista uv. Cada clase de color es un conjunto independiente.
+
+#### 9.4.5. Número cromático χ(G)
+Mínimo k para el que existe un coloreado propio.
+- ω(G) ≤ χ(G) ≤ Δ + 1.
+- χ ≥ n/α.
+
+#### 9.4.6. Polinomio cromático P(G, k)
+Número de coloraciones propias con k colores.
+- P(G, k) = P(G − e, k) − P(G/e, k).
+- Grafo vacío de n vértices: kⁿ.
+- Kₙ: k(k − 1)…(k − n + 1).
+- Grado n, coeficiente líder 1, segundo coeficiente −m.
+- χ(G) = mínimo k con P(G, k) > 0.
+
+#### 9.4.7. Conjuntos dominantes y γ(G)
+D ⊆ V tal que todo vértice fuera de D es adyacente a alguno de D.
+- Todo conjunto independiente maximal es dominante.
+- γ(G) ≤ α(G).
+- n/(Δ + 1) ≤ γ(G) ≤ n − Δ.
+
+### 9.5. Matching (emparejamiento)
+
+#### 9.5.1. Matching
+Conjunto M de aristas sin extremos comunes.
+- Perfecto si 2|M| = n.
+- Maximal: no se puede ampliar. Máximo: de mayor tamaño.
+- Es un conjunto independiente en el grafo línea: α′(G) = α(L(G)).
+
+#### 9.5.2. Por vértices y por aristas
+Se calcula a partir de los conjuntos independientes y los matchings.
+| Tipo | Independencia | Cubrimiento |
+|---|---|---|
+| **Vértices** | α(G) | β(G) = mínimo cubrimiento por vértices |
+| **Aristas** | α′(G) = matching máximo | β′(G) = mínimo cubrimiento por aristas |
+
 
 ## 10. Observaciones técnicas
 

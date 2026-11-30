@@ -1,7 +1,7 @@
 // HTML y vista del panel de herramientas y operaciones sobre grafos.
 import { useRef, useState, type KeyboardEvent } from 'react'
 import type { ActiveTool } from './graphTypes'
-import type { BinaryGraphOperation } from './algorithms/operationsMatrices'
+import type { BinaryGraphOperation } from '../algorithms/operationsMatrices'
 
 type RouteTool = Extract<ActiveTool, 'dijkstra' | 'bellman-ford'>
 type TreeSelectionTool = Extract<ActiveTool, 'fundamental-circuit' | 'fundamental-cut'>

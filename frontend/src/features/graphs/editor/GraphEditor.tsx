@@ -1,10 +1,10 @@
 // Editor visual para crear, modificar, analizar e importar o exportar grafos.
 
 import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from 'react'
-import { AppLayout } from '../../components/layout/AppLayout'
-import { PageContainer } from '../../components/layout/PageContainer'
-import { BackLink } from '../../components/navigation/BackLink'
-import { PageHero } from '../../components/ui/PageHero'
+import { AppLayout } from '../../../components/layout/AppLayout'
+import { PageContainer } from '../../../components/layout/PageContainer'
+import { BackLink } from '../../../components/navigation/BackLink'
+import { PageHero } from '../../../components/ui/PageHero'
 import {
   bellmanFord,
   bellmanFordSteps,
